@@ -79,6 +79,7 @@
 </tr>
 </tbody>
 </table>
+</div></div><div class="callout callout-tip"><p class="callout-title">规模化收益</p><div class="callout-body"><p>推动微信后台业务整体吞吐量提升约 <strong>0.8%</strong>，在全网集群规模下折合每年直接节省<strong>数万 CPU 核心</strong>（千万级算力成本）。</p>
 </div></div><aside class="notes">
 <p>面试开场 30 秒先亮结论（STAR 的 S + R）：我在微信后台基础库 colib 做过一次底层汇编优化。背景是 svrkit 业务请求频繁在 RPC/锁等待时切换协程，我定位到 x86-64 的 coctx_swap 冗余保存了 6 个 caller-saved 寄存器，依据 System V AMD64 ABI 精简后，指令从 28 条降到 17 条，纯切换降约 11%，公开接口降约 3%。下面按“热路径链路 → 切换机制 → 问题定位 → ABI 依据 → 工程细节 → 压测归因”展开。</p>
 </aside></section>
@@ -181,7 +182,8 @@
 <li><strong>非对称</strong>：yield 只能回到 resume 它的调用方（colib、Lua）</li>
 <li><strong>对称</strong>：任意协程可直接交出控制权（如 boost.context）</li>
 </ul>
-<aside class="notes">
+<div class="callout callout-tip"><p class="callout-title">为什么微信后台选择有栈协程？</p><div class="callout-body"><p>存量 C++ 同步业务代码体量巨大，有栈协程配合 syscall hook 可在任意调用深度无侵入挂起，避免 async / await 沿整条调用链层层传染。</p>
+</div></div><aside class="notes">
 <p>面试常问点：为什么微信后台用有栈协程而不是 C++20 无栈协程？历史存量同步代码多，通过 syscall hook 可以无侵入接入，不需要在调用链上层层传播 async/await。</p>
 </aside></section><section>
 <h2 id="补充各语言与库的协程实现">补充：各语言与库的协程实现</h2>
@@ -234,7 +236,8 @@
 <span class="tok-w">  </span><span class="tok-k">auto</span><span class="tok-o">*</span><span class="tok-w"> </span><span class="tok-n">env</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-n">g_local_env</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-k">auto</span><span class="tok-o">*</span><span class="tok-w"> </span><span class="tok-n">curr</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-n">env</span><span class="tok-o">-&gt;</span><span class="tok-n">pCallStack</span><span class="tok-p">[</span><span class="tok-n">env</span><span class="tok-o">-&gt;</span><span class="tok-n">iCallStackSize</span><span class="tok-w"> </span><span class="tok-o">-</span><span class="tok-w"> </span><span class="tok-mi">1</span><span class="tok-p">];</span>
 <span class="tok-w">  </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-n">co</span><span class="tok-o">-&gt;</span><span class="tok-n">cStart</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
-<span class="tok-w">    </span><span class="tok-n">coctx_make</span><span class="tok-p">(</span><span class="tok-o">&amp;</span><span class="tok-n">co</span><span class="tok-o">-&gt;</span><span class="tok-n">ctx</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">coctx_pfn_t</span><span class="tok-p">)</span><span class="tok-n">CoRoutineFunc</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">co</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-mi">0</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-n">coctx_make</span><span class="tok-p">(</span><span class="tok-o">&amp;</span><span class="tok-n">co</span><span class="tok-o">-&gt;</span><span class="tok-n">ctx</span><span class="tok-p">,</span>
+<span class="tok-w">               </span><span class="tok-p">(</span><span class="tok-n">coctx_pfn_t</span><span class="tok-p">)</span><span class="tok-n">CoRoutineFunc</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">co</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-mi">0</span><span class="tok-p">);</span>
 <span class="tok-w">    </span><span class="tok-n">co</span><span class="tok-o">-&gt;</span><span class="tok-n">cStart</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">1</span><span class="tok-p">;</span>
 <span class="tok-w">    </span><span class="tok-n">co</span><span class="tok-o">-&gt;</span><span class="tok-n">ctx</span><span class="tok-p">.</span><span class="tok-n">pco</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-n">co</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
@@ -242,7 +245,8 @@
 <span class="tok-w">  </span><span class="tok-n">co_swap_wrapper</span><span class="tok-p">(</span><span class="tok-n">curr</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">co</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">env</span><span class="tok-p">);</span>
 <span class="tok-p">}</span>
 </code></pre></div><ul>
-<li>stCoRoutine_t 管理状态与栈；coctx_t 仅存寄存器与 rsp</li>
+<li>stCoRoutine_t 管理入口、状态与栈内存</li>
+<li>coctx_t 仅存 regs[14]、pco 与栈边界（不存栈内容）</li>
 <li>pCallStack 记录谁唤醒了谁，不是 CPU 调用栈</li>
 </ul>
 </div><div class="col" style=""><table>
@@ -379,7 +383,8 @@
 <span class="tok-w">  </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-mi">0</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
 </code></pre></div><ul>
-<li><strong>coctx_swap2</strong>：协程结束需自动释放时，不能在自身栈上释放自身，因此先切到目标栈再调 co_free_inner，随后恢复目标现场</li>
+<li><strong>栈顶对齐与回溯终止</strong>：sp 向下 16 字节对齐，ret 弹出 pfn 后 rsp ≡ 8 (mod 16) 满足 SysV ABI；栈顶清零确保栈回溯在此自然停止</li>
+<li><strong>coctx_swap2 安全释放</strong>：协程结束需自动释放时，不能在自身栈上释放自身，因此先切到目标栈再调 co_free_inner，随后恢复目标现场</li>
 </ul>
 </section></section>
 <section>
@@ -517,7 +522,10 @@
 </tbody>
 </table>
 <div class="callout callout-important"><p class="callout-title">工程约束</p><div class="callout-body"><p>不能把 x86-64 的精简列表直接套用到 ARM64；同时保持 coctx_t.regs[14] 结构体偏移布局不变，确保零二进制兼容性风险。</p>
-</div></div></section></section>
+</div></div><ul>
+<li><strong>增量演进原则</strong>：只删汇编中冗余的 movq 读写，不改动结构体大小与字段偏移，避免影响依赖固定偏移的调试工具或历史二进制模块</li>
+</ul>
+</section></section>
 <section>
 <h2 id="7-量化验证与理性归因">7. 量化验证与理性归因</h2>
 <p>1000 万轮（每轮 2 次切换），taskset -c 2 绑核，区分纯切换与公开接口：</p>
@@ -603,7 +611,8 @@
 <li><strong>扣紧边界与反例</strong>：保留首次启动所需的 rdi / rsi 加载（且 rsi 置尾）与 swap2 保护；明确<strong>不适用于抢占式切换</strong>与 <strong>ARM64</strong></li>
 <li><strong>用数据说话、克制归因</strong>：消除 11 条冗余指令 → 纯切换 <strong>-11%</strong>、公开接口 <strong>-3%</strong>，零 ABI 破坏、全量压测与服务实跑通过</li>
 </ol>
-<aside class="notes">
+<div class="callout callout-tip"><p class="callout-title">延伸交流方向</p><div class="callout-body"><p>欢迎进一步讨论：独立栈 vs 共享栈的内存与拷贝权衡 · syscall hook 与 epoll 事件循环协作 · 微基准与线上吞吐归因方法。</p>
+</div></div><aside class="notes">
 <p>简洁收尾，邀请面试官就协程调度、ABI 细节、性能剖析或压测方法进一步交流。</p>
 </aside></section>
   </div>

@@ -24,6 +24,10 @@
 :::
 ::::
 
+::: tip 规模化收益
+推动微信后台业务整体吞吐量提升约 **0.8%**，在全网集群规模下折合每年直接节省**数万 CPU 核心**（千万级算力成本）。
+:::
+
 Note:
 面试开场 30 秒先亮结论（STAR 的 S + R）：我在微信后台基础库 colib 做过一次底层汇编优化。背景是 svrkit 业务请求频繁在 RPC/锁等待时切换协程，我定位到 x86-64 的 coctx_swap 冗余保存了 6 个 caller-saved 寄存器，依据 System V AMD64 ABI 精简后，指令从 28 条降到 17 条，纯切换降约 11%，公开接口降约 3%。下面按“热路径链路 → 切换机制 → 问题定位 → ABI 依据 → 工程细节 → 压测归因”展开。
 
@@ -110,6 +114,10 @@ Note:
 - **非对称**：yield 只能回到 resume 它的调用方（colib、Lua）
 - **对称**：任意协程可直接交出控制权（如 boost.context）
 
+::: tip 为什么微信后台选择有栈协程？
+存量 C++ 同步业务代码体量巨大，有栈协程配合 syscall hook 可在任意调用深度无侵入挂起，避免 async / await 沿整条调用链层层传染。
+:::
+
 Note:
 面试常问点：为什么微信后台用有栈协程而不是 C++20 无栈协程？历史存量同步代码多，通过 syscall hook 可以无侵入接入，不需要在调用链上层层传播 async/await。
 
@@ -140,7 +148,8 @@ void co_resume(stCoRoutine_t* co) {
   auto* env = g_local_env;
   auto* curr = env->pCallStack[env->iCallStackSize - 1];
   if (!co->cStart) {
-    coctx_make(&co->ctx, (coctx_pfn_t)CoRoutineFunc, co, 0);
+    coctx_make(&co->ctx,
+               (coctx_pfn_t)CoRoutineFunc, co, 0);
     co->cStart = 1;
     co->ctx.pco = co;
   }
@@ -149,7 +158,8 @@ void co_resume(stCoRoutine_t* co) {
 }
 ```
 
-- stCoRoutine_t 管理状态与栈；coctx_t 仅存寄存器与 rsp
+- stCoRoutine_t 管理入口、状态与栈内存
+- coctx_t 仅存 regs[14]、pco 与栈边界（不存栈内容）
 - pCallStack 记录谁唤醒了谁，不是 CPU 调用栈
 :::
 ::: col
@@ -259,7 +269,8 @@ int coctx_make(coctx_t *ctx, coctx_pfn_t pfn, const void *s, const void *s1) {
 }
 ```
 
-- **coctx_swap2**：协程结束需自动释放时，不能在自身栈上释放自身，因此先切到目标栈再调 co_free_inner，随后恢复目标现场
+- **栈顶对齐与回溯终止**：sp 向下 16 字节对齐，ret 弹出 pfn 后 rsp ≡ 8 (mod 16) 满足 SysV ABI；栈顶清零确保栈回溯在此自然停止
+- **coctx_swap2 安全释放**：协程结束需自动释放时，不能在自身栈上释放自身，因此先切到目标栈再调 co_free_inner，随后恢复目标现场
 
 ---
 
@@ -393,6 +404,8 @@ Note:
 不能把 x86-64 的精简列表直接套用到 ARM64；同时保持 coctx_t.regs[14] 结构体偏移布局不变，确保零二进制兼容性风险。
 :::
 
+- **增量演进原则**：只删汇编中冗余的 movq 读写，不改动结构体大小与字段偏移，避免影响依赖固定偏移的调试工具或历史二进制模块
+
 ---
 
 ## 7. 量化验证与理性归因
@@ -452,6 +465,10 @@ Note:
 1. **回到契约本身**：协作式切换发生在普通函数调用点，遵守 System V AMD64 ABI 只需保存 rbx、rbp、r12–r15 与 rsp
 2. **扣紧边界与反例**：保留首次启动所需的 rdi / rsi 加载（且 rsi 置尾）与 swap2 保护；明确**不适用于抢占式切换**与 **ARM64**
 3. **用数据说话、克制归因**：消除 11 条冗余指令 → 纯切换 **-11%**、公开接口 **-3%**，零 ABI 破坏、全量压测与服务实跑通过
+
+::: tip 延伸交流方向
+欢迎进一步讨论：独立栈 vs 共享栈的内存与拷贝权衡 · syscall hook 与 epoll 事件循环协作 · 微基准与线上吞吐归因方法。
+:::
 
 Note:
 简洁收尾，邀请面试官就协程调度、ABI 细节、性能剖析或压测方法进一步交流。
