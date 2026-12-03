@@ -7,8 +7,8 @@
 <meta name="description" content="前言 在本篇文章当中主要给大家介绍 python 当中的拷贝问题，话不多说我们直接看代码，你知道下面一些程序片段的输出结果吗？ 复制 a = [ 1 , 2 , 3 , 4 ] b = a print ( f &#34; { a = } \t | \t { b = } &#34; ) a [ 0 ] = 100 p">
 <meta property="og:title" content="深入理解 Python 的对象拷贝和内存布局">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -592,7 +592,7 @@
 <span class="tok-n">i</span> <span class="tok-o">=</span> <span class="tok-mi">0</span> <span class="tok-nb">id</span><span class="tok-p">(</span><span class="tok-n">a</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">])</span> <span class="tok-o">=</span> <span class="tok-mi">4393045632</span> <span class="tok-nb">id</span><span class="tok-p">(</span><span class="tok-n">b</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">])</span> <span class="tok-o">=</span> <span class="tok-mi">4393045632</span> <span class="tok-c1"># 指向的是同一个内存对象因此内存地址相等 下同</span>
 <span class="tok-n">i</span> <span class="tok-o">=</span> <span class="tok-mi">1</span> <span class="tok-nb">id</span><span class="tok-p">(</span><span class="tok-n">a</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">])</span> <span class="tok-o">=</span> <span class="tok-mi">4312613200</span> <span class="tok-nb">id</span><span class="tok-p">(</span><span class="tok-n">b</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">])</span> <span class="tok-o">=</span> <span class="tok-mi">4312613200</span>
 <span class="tok-n">i</span> <span class="tok-o">=</span> <span class="tok-mi">2</span> <span class="tok-nb">id</span><span class="tok-p">(</span><span class="tok-n">a</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">])</span> <span class="tok-o">=</span> <span class="tok-mi">4312613232</span> <span class="tok-nb">id</span><span class="tok-p">(</span><span class="tok-n">b</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">])</span> <span class="tok-o">=</span> <span class="tok-mi">4312613232</span>
-</code></pre></div><h2 id="copy模块">copy模块</h2>
+</code></pre></div><h2 id="copy-模块">copy 模块</h2>
 <p>在 python 里面有一个自带的包 copy ，主要是用于对象的拷贝，在这个模块当中主要有两个方法 copy.copy(x) 和 copy.deepcopy()。</p>
 <ul>
 <li>copy.copy(x) 方法主要是用于浅拷贝，这个方法的含义对于列表来说和列表本身的 x.copy() 方法的意义是一样的，都是进行浅拷贝。这个方法会构造一个新的 python 对象并且会将对象 x 当中所有的数据引用（指针）拷贝一份。</li>
@@ -771,7 +771,7 @@
 <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-sa">f</span><span class="tok-s2">"</span><span class="tok-si">{</span><span class="tok-n">a</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2"> </span><span class="tok-se">\t</span><span class="tok-s2">|</span><span class="tok-se">\t</span><span class="tok-s2"> </span><span class="tok-si">{</span><span class="tok-n">b</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2">"</span><span class="tok-p">)</span>
 <span class="tok-n">a</span><span class="tok-p">[</span><span class="tok-mi">0</span><span class="tok-p">]</span> <span class="tok-o">=</span> <span class="tok-mi">100</span>
 <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-sa">f</span><span class="tok-s2">"</span><span class="tok-si">{</span><span class="tok-n">a</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2"> </span><span class="tok-se">\t</span><span class="tok-s2">|</span><span class="tok-se">\t</span><span class="tok-s2"> </span><span class="tok-si">{</span><span class="tok-n">b</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2">"</span><span class="tok-p">)</span>
-</code></pre></div><p>因为 b 是 a 的一个浅拷贝，所以 a 和 b 指向的是不同的列表，但是列表当中数据的指向是相同的，但是由于整型数据是不可变数据，当a[0] 发生变化的时候，并不会修改原来的数据，而是会在内存当中创建一个新的整型数据，因此列表 b 的内容并不会发生变化。因此上面的代码输出结果如下所示：</p>
+</code></pre></div><p>因为 b 是 a 的一个浅拷贝，所以 a 和 b 指向的是不同的列表，但是列表当中数据的指向是相同的，但是由于整型数据是不可变数据，当 a[0] 发生变化的时候，并不会修改原来的数据，而是会在内存当中创建一个新的整型数据，因此列表 b 的内容并不会发生变化。因此上面的代码输出结果如下所示：</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-n">a</span> <span class="tok-o">=</span> <span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span> 	<span class="tok-o">|</span>	 <span class="tok-n">b</span> <span class="tok-o">=</span> <span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span>
 <span class="tok-n">a</span> <span class="tok-o">=</span> <span class="tok-p">[</span><span class="tok-mi">100</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span> 	<span class="tok-o">|</span>	 <span class="tok-n">b</span> <span class="tok-o">=</span> <span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span>
 </code></pre></div><p>再来看一下第三个片段：</p>
@@ -789,7 +789,7 @@
 <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-sa">f</span><span class="tok-s2">"</span><span class="tok-si">{</span><span class="tok-n">a</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2"> </span><span class="tok-se">\t</span><span class="tok-s2">|</span><span class="tok-se">\t</span><span class="tok-s2"> </span><span class="tok-si">{</span><span class="tok-n">b</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2">"</span><span class="tok-p">)</span>
 <span class="tok-n">a</span><span class="tok-p">[</span><span class="tok-mi">0</span><span class="tok-p">][</span><span class="tok-mi">0</span><span class="tok-p">]</span> <span class="tok-o">=</span> <span class="tok-mi">100</span>
 <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-sa">f</span><span class="tok-s2">"</span><span class="tok-si">{</span><span class="tok-n">a</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2"> </span><span class="tok-se">\t</span><span class="tok-s2">|</span><span class="tok-se">\t</span><span class="tok-s2"> </span><span class="tok-si">{</span><span class="tok-n">b</span><span class="tok-w"> </span><span class="tok-si">= }</span><span class="tok-s2">"</span><span class="tok-p">)</span>
-</code></pre></div><p>深拷贝会在内存当中重新创建一个和a[0]相同的对象，并且让 b[0] 指向这个对象，因此修改 a[0]，并不会影响 b[0]，因此输出结果如下所示：</p>
+</code></pre></div><p>深拷贝会在内存当中重新创建一个和 a[0]相同的对象，并且让 b[0] 指向这个对象，因此修改 a[0]，并不会影响 b[0]，因此输出结果如下所示：</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-n">a</span> <span class="tok-o">=</span> <span class="tok-p">[[</span><span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">],</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span> 	<span class="tok-o">|</span>	 <span class="tok-n">b</span> <span class="tok-o">=</span> <span class="tok-p">[[</span><span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">],</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span>
 <span class="tok-n">a</span> <span class="tok-o">=</span> <span class="tok-p">[[</span><span class="tok-mi">100</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">],</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span> 	<span class="tok-o">|</span>	 <span class="tok-n">b</span> <span class="tok-o">=</span> <span class="tok-p">[[</span><span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">],</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">,</span> <span class="tok-mi">4</span><span class="tok-p">]</span>
 </code></pre></div><h2 id="撕开-python-对象的神秘面纱">撕开 Python 对象的神秘面纱</h2>
@@ -867,7 +867,7 @@
       <li class="toc-l2"><a href="#python-对象的内存布局">Python 对象的内存布局</a></li>
       <li class="toc-l3"><a href="#牛刀小试">牛刀小试</a></li>
       <li class="toc-l2"><a href="#查看对象的内存地址">查看对象的内存地址</a></li>
-      <li class="toc-l2"><a href="#copy模块">copy模块</a></li>
+      <li class="toc-l2"><a href="#copy-模块">copy 模块</a></li>
       <li class="toc-l2"><a href="#可变和不可变对象与对象拷贝">可变和不可变对象与对象拷贝</a></li>
       <li class="toc-l2"><a href="#代码片段分析">代码片段分析</a></li>
       <li class="toc-l2"><a href="#撕开-python-对象的神秘面纱">撕开 Python 对象的神秘面纱</a></li>

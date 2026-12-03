@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>深入理解python虚拟机：程序执行的载体——栈帧 · Chang-LeHung</title>
+<title>深入理解 python 虚拟机：程序执行的载体——栈帧 · Chang-LeHung</title>
 <meta name="description" content="栈帧（Stack Frame）是 Python 虚拟机中程序执行的载体之一，也是 Python 中的一种执行上下文。每当 Python 执行一个函数或方法时，都会创建一个栈帧来表示当前的函数调用，并将其压入一个称为调用栈（Call Stack）的数据结构中。调用栈是一个后进先出（LIFO）的数据结构">
-<meta property="og:title" content="深入理解python虚拟机：程序执行的载体——栈帧">
+<meta property="og:title" content="深入理解 python 虚拟机：程序执行的载体——栈帧">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -57,7 +57,7 @@
 <article class="post">
   <div class="post-main">
     <header class="post-head">
-      <h1>深入理解python虚拟机：程序执行的载体——栈帧</h1>
+      <h1>深入理解 python 虚拟机：程序执行的载体——栈帧</h1>
       <p class="post-meta">
         <time datetime="2025-06-07">2025-06-07</time>
         <span class="sep">·</span>4 分钟        <span class="sep">·</span><a class="taglink" href="/tags/python/">Python</a>        <span class="sep">·</span><a class="taglink" href="/tags/虚拟机/">虚拟机</a>      </p>
@@ -213,7 +213,7 @@
 </code></pre></div><p>现在我们对 frame object 对象当中的各个字段进行分析，说明他们的作用：</p>
 <ul>
 <li>PyObject_VAR_HEAD：表示对象的头部信息，包括引用计数和类型信息。</li>
-<li>f_back：前一个栈帧对象的指针，或者为NULL。</li>
+<li>f_back：前一个栈帧对象的指针，或者为 NULL。</li>
 <li>f_code：指向 PyCodeObject 对象的指针，表示当前帧执行的代码段。</li>
 <li>f_builtins：指向 PyDictObject 对象的指针，表示当前帧的内置符号表，字典对象，键是字符串，值是对应的 python 对象。</li>
 <li>f_globals：指向 PyDictObject 对象的指针，表示当前帧的全局符号表。</li>
@@ -222,12 +222,12 @@
 <li>f_stacktop：指向当前帧的值栈顶部的指针。</li>
 <li>f_trace：指向跟踪函数对象的指针，用于调试和追踪代码执行过程，这个字段我们在后面的文章当中再进行分析。</li>
 <li>f_exc_type、f_exc_value、f_exc_traceback：这个字段和异常相关，在函数执行的时候可能会产生错误异常，这个就是用于处理异常相关的字段。</li>
-<li>f_gen：指向当前生成器对象的指针，如果当前帧不是生成器，则为NULL。</li>
+<li>f_gen：指向当前生成器对象的指针，如果当前帧不是生成器，则为 NULL。</li>
 <li>f_lasti：上一条指令在字节码当中的下标。</li>
 <li>f_lineno：当前执行的代码行号。</li>
-<li>f_iblock：当前执行的代码块在f_blockstack中的索引，这个字段也主要和异常的处理有关系。</li>
+<li>f_iblock：当前执行的代码块在 f_blockstack 中的索引，这个字段也主要和异常的处理有关系。</li>
 <li>f_executing：表示当前帧是否仍在执行。</li>
-<li>f_blockstack：用于try和loop代码块的堆栈，最多可以嵌套 CO_MAXBLOCKS 层。</li>
+<li>f_blockstack：用于 try 和 loop 代码块的堆栈，最多可以嵌套 CO_MAXBLOCKS 层。</li>
 <li>f_localsplus：局部变量和值栈的组合，是一个动态大小的数组。</li>
 </ul>
 <p>如果我们在一个函数当中调用另外一个函数，这个函数再调用其他函数就会形成函数的调用链，就会形成下图所示的链式结构。</p>
@@ -769,7 +769,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cpython-pvm-08debugger/"><span>较新</span>深入理解python虚拟机：调试器实现原理与源码分析</a><a class="next" href="/posts/cpython-pvm-06bytecode-tutorial/"><span>较旧</span>深入理解 python 虚拟机：字节码教程(3)——深入剖析循环实现原理</a>    </nav>
+<a class="prev" href="/posts/cpython-pvm-08debugger/"><span>较新</span>深入理解 python 虚拟机：调试器实现原理与源码分析</a><a class="next" href="/posts/cpython-pvm-06bytecode-tutorial/"><span>较旧</span>深入理解 python 虚拟机：字节码教程(3)——深入剖析循环实现原理</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

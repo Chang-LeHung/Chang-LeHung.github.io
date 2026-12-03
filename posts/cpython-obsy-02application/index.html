@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>深入理解 python 虚拟机：描述器的王炸应用-property、staticmethod 和 classmehtod · Chang-LeHung</title>
-<meta name="description" content="在本篇文章当中主要给大家介绍描述器在 python 语言当中有哪些应用，主要介绍如何使用 python 语言实现 python 内置的 proterty 、staticmethod 和 class method 。 property 当你在编写Python代码时，你可能会遇到一些需要通过方法来访问或">
+<meta name="description" content="在本篇文章当中主要给大家介绍描述器在 python 语言当中有哪些应用，主要介绍如何使用 python 语言实现 python 内置的 proterty 、staticmethod 和 class method 。 property 当你在编写 Python 代码时，你可能会遇到一些需要通过方法来访">
 <meta property="og:title" content="深入理解 python 虚拟机：描述器的王炸应用-property、staticmethod 和 classmehtod">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -66,7 +66,7 @@
     <div class="prose">
       <p>在本篇文章当中主要给大家介绍描述器在 python 语言当中有哪些应用，主要介绍如何使用 python 语言实现 python 内置的 proterty 、staticmethod 和 class method 。</p>
 <h2 id="property">property</h2>
-<p>当你在编写Python代码时，你可能会遇到一些需要通过方法来访问或设置的属性。Python中的 property 装饰器提供了一种优雅的方式来处理这种情况，允许你将这些方法封装为属性，从而使代码更加简洁和易于阅读。在本文中，我将向你介绍 property 装饰器的工作原理以及如何在你的代码中使用它。</p>
+<p>当你在编写 Python 代码时，你可能会遇到一些需要通过方法来访问或设置的属性。Python 中的 property 装饰器提供了一种优雅的方式来处理这种情况，允许你将这些方法封装为属性，从而使代码更加简洁和易于阅读。在本文中，我将向你介绍 property 装饰器的工作原理以及如何在你的代码中使用它。</p>
 <h3 id="什么是-property">什么是 property？</h3>
 <p>Python 中的 property 是一种装饰器，它允许你定义一个方法，使其看起来像一个属性。换句话说，property 允许你以属性的方式访问或设置类的数据成员，而不必直接调用一个方法。</p>
 <p>在 Python 中，属性通常是一个对象的数据成员，它们可以通过直接访问对象来获取或设置。然而，有时候你可能需要在获取或设置属性时执行某些额外的操作，例如进行类型检查、范围检查或计算属性等。在这种情况下，使用 property 装饰器可以让你以属性的方式访问或设置这些属性，并在访问或设置时执行额外的操作。</p>
@@ -100,7 +100,7 @@
     <span class="tok-nd">@property</span>
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-nf">area</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">):</span>
         <span class="tok-k">return</span> <span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">_width</span> <span class="tok-o">*</span> <span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">_height</span>
-</code></pre></div><p>在这个示例中，我们使用 property 装饰器定义了三个属性：width、height和area。每个属性都有一个 getter 方法和一个 setter 方法，它们分别负责获取和设置属性的值。当你使用类的实例访问这些属性时，你会发现它们似乎就像是一个普通的属性，而不是一个方法。</p>
+</code></pre></div><p>在这个示例中，我们使用 property 装饰器定义了三个属性：width、height 和 area。每个属性都有一个 getter 方法和一个 setter 方法，它们分别负责获取和设置属性的值。当你使用类的实例访问这些属性时，你会发现它们似乎就像是一个普通的属性，而不是一个方法。</p>
 <p>注意，getter 方法没有参数，而 setter 方法接受一个参数。当你通过类的实例访问属性时，你只需要使用点运算符即可访问这些属性，就像这样：</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-n">rect</span> <span class="tok-o">=</span> <span class="tok-n">Rectangle</span><span class="tok-p">(</span><span class="tok-mi">10</span><span class="tok-p">,</span> <span class="tok-mi">20</span><span class="tok-p">)</span>
 <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-n">rect</span><span class="tok-o">.</span><span class="tok-n">width</span><span class="tok-p">)</span>
@@ -137,7 +137,7 @@
     <span class="tok-nd">@property</span>
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-nf">fahrenheit</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">):</span>
         <span class="tok-k">return</span> <span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">_celsius</span> <span class="tok-o">*</span> <span class="tok-mi">9</span><span class="tok-o">/</span><span class="tok-mi">5</span><span class="tok-p">)</span> <span class="tok-o">+</span> <span class="tok-mi">32</span>
-</code></pre></div><p>在这个示例中，我们定义了一个 Temperature 类，它包含一个 celsius 属性和一个 fahrenheit 属性。celsius 属性是一个普通的属性，可以直接访问和设置。而 fahrenheit 属性是一个计算属性，它基于 celsius 属性计算而来。当你访问 fahrenheit 属性时，它将自动计算出相应的华氏度并返回。你可以会对上面的代码有点疑惑<code>celsius.setter</code> 是什么，他是那里来的，事实上在它上面的 <code>@property</code> 执行之后 celsius 已经不再是一个函数了，而是一个 property 的类产生的对象了，因此 <code>celsius.setter</code> 是 property 类中的 <code>setter</code> 属性了，事实上他是一个类的方法了，而装饰器 <code>@celsius.setter</code> 就是将 <code>def celsius(self, value)</code> 这个函数作为参数传递给方法 <code>celsius.setter</code>。</p>
+</code></pre></div><p>在这个示例中，我们定义了一个 Temperature 类，它包含一个 celsius 属性和一个 fahrenheit 属性。celsius 属性是一个普通的属性，可以直接访问和设置。而 fahrenheit 属性是一个计算属性，它基于 celsius 属性计算而来。当你访问 fahrenheit 属性时，它将自动计算出相应的华氏度并返回。你可以会对上面的代码有点疑惑 <code>celsius.setter</code> 是什么，他是那里来的，事实上在它上面的 <code>@property</code> 执行之后 celsius 已经不再是一个函数了，而是一个 property 的类产生的对象了，因此 <code>celsius.setter</code> 是 property 类中的 <code>setter</code> 属性了，事实上他是一个类的方法了，而装饰器 <code>@celsius.setter</code> 就是将 <code>def celsius(self, value)</code> 这个函数作为参数传递给方法 <code>celsius.setter</code>。</p>
 <p>我们介绍了 Python 中的 property 装饰器，它允许你将方法封装为属性，并在访问或设置属性时执行额外的操作。通过使用 property 装饰器，你可以编写更加简洁、优雅和可读的代码，同时使代码更加健壮和可靠。</p>
 <h3 id="property-的本质">property 的本质</h3>
 <p>property 是 python 内置的一个类，注意它是类。在前面的内容当中我们已经详细讨论过了装饰器的原理，并且从字节码的角度进行了分析。因此我们可以很容易理解上面 <code>Temperature</code> 类。我们可以将装饰器展开：</p>
@@ -271,7 +271,7 @@
 <span class="tok-mi">50</span>
 </code></pre></div><p>可以看到正确的输出了结果。</p>
 <p>现在我们来好好分析一下我们在上面使用到的自己实现的 <code>Property</code> 类是如何被调用的，在前面的内容当中我们已经讨论过了，只有类属性才可能是描述器，我们在使用 <code>@Property</code> 的时候是获取到对应的函数，更准确的说是获得对象的 get 函数，然后使用 <code>@Property</code> 的类当中的原来的函数就变成了 <code>Property</code> 对象了，后面就可以使用对象的 <code>setter</code> 方法了。</p>
-<p>然后在使用 <code>rect.width</code> 或者 <code>rect.height</code> 方法的时候就活触发描述器的机制， rect 对象就会被传入到描述器的 <code>__get__</code>方法，然后在这个方法当中将传入的对象再传给之前得到的 <code>fget</code> 函数，就完美的实现了我们想要的效果。</p>
+<p>然后在使用 <code>rect.width</code> 或者 <code>rect.height</code> 方法的时候就活触发描述器的机制， rect 对象就会被传入到描述器的 <code>__get__</code> 方法，然后在这个方法当中将传入的对象再传给之前得到的 <code>fget</code> 函数，就完美的实现了我们想要的效果。</p>
 <h2 id="classmethod-和-staticmethod">classmethod 和 staticmethod</h2>
 <p>在 Python 中，staticmethod 和 classmethod 是两个常用的装饰器，它们分别用于定义静态方法和类方法。</p>
 <h3 id="staticmethod">staticmethod</h3>
@@ -377,7 +377,7 @@
 <span class="tok-k">if</span> <span class="tok-vm">__name__</span> <span class="tok-o">==</span> <span class="tok-s1">'__main__'</span><span class="tok-p">:</span>
     <span class="tok-n">a</span> <span class="tok-o">=</span> <span class="tok-n">Myclass</span><span class="tok-p">()</span>
     <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-n">a</span><span class="tok-o">.</span><span class="tok-n">demo</span><span class="tok-p">())</span>
-</code></pre></div><p>上面的代码可以正确的输出字符串<code>&quot;demo&quot;</code> 。</p>
+</code></pre></div><p>上面的代码可以正确的输出字符串 <code>&quot;demo&quot;</code> 。</p>
 <h2 id="总结">总结</h2>
 <p>在本篇文章当中主要给大家介绍了描述器的三个应用，仔细介绍了这三个类的使用方法，并且详细介绍了如何使用 python 实现同样的效果，这对于我们深入理解 python 面向对象编程非常有帮助，我们可以理解很多黑科技的内容，对于整个类的语法有更加深入的理解。</p>
 <hr />
@@ -388,7 +388,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cpython-obsy-03decriptor/"><span>较新</span>深入理解 python 虚拟机：描述器实现原理与源码分析</a><a class="next" href="/posts/cpython-obsy-01class/"><span>较旧</span>深入理解python虚拟机：黑科技的幕后英雄——描述器</a>    </nav>
+<a class="prev" href="/posts/cpython-obsy-03decriptor/"><span>较新</span>深入理解 python 虚拟机：描述器实现原理与源码分析</a><a class="next" href="/posts/cpython-obsy-01class/"><span>较旧</span>深入理解 python 虚拟机：黑科技的幕后英雄——描述器</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

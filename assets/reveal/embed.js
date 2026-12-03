@@ -41,8 +41,12 @@ document.querySelectorAll('.slide-embed').forEach(function (el) {
       if (have[i] > 0) s.style.transform = 'scaleX(' + want[i] / have[i] + ')';
     });
   }
+  function fitSlide() {
+    if (window.bellpressFitSlide) window.bellpressFitSlide(deck, el);
+  }
   deck.on('slidechanged', function () {
     fitText();
+    fitSlide();
     // Clicking Reveal's arrows leaves focus on a button. Keep subsequent
     // arrow keys with this deck, rather than the surrounding article.
     if (el.contains(document.activeElement)) el.focus({ preventScroll: true });
@@ -81,6 +85,7 @@ document.querySelectorAll('.slide-embed').forEach(function (el) {
   function layout() {
     deck.layout();
     fitText();
+    fitSlide();
   }
   var wasFull = false;
   document.addEventListener('fullscreenchange', function () {

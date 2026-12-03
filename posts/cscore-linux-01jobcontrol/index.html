@@ -7,8 +7,8 @@
 <meta name="description" content="前言 在本篇文章当中，主要给大家介绍我们在终端启动的进程都是怎么结束的，在我们登录终端和退出终端都发生了什么？ 基本介绍 首先我们需要了解的概念就是当我们使用 ssh 登录服务器的时候就会产生一个会话。当我们在终端启动一个程序之后会创建一个新的进程组，进程组的首进程为要执行的程序，这个进程组可以是一">
 <meta property="og:title" content="你在终端启动的进程，最后都是什么下场？（上）">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -296,7 +296,7 @@ received<span class="tok-w"> </span>a<span class="tok-w"> </span>signal<span cla
 <span class="tok-nv">pid</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">12842</span>
 ^C发送信号的进程号<span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">0</span><span class="tok-w"> </span><span class="tok-nv">信号</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span>
 </code></pre></div><p>在上面的程序当中我们使用 sigaction 去定义我们自己的信号处理函数，在之前我们是使用 signal 这个函数去定义信号处理函数，其实 signal 也是通过 sigaction 实现的，sigaction 可以让我们定义一些更加细节的处理。</p>
-<p>从上面的函数定义来看，sigaction 和 signal 不一样的地方在于信号处理函数有三个参数，然后我们定义了三个信号 SIGINT、SIGQUIT和SIGTSTP，他们的信号处理函数都是 my_handler 。</p>
+<p>从上面的函数定义来看，sigaction 和 signal 不一样的地方在于信号处理函数有三个参数，然后我们定义了三个信号 SIGINT、SIGQUIT 和 SIGTSTP，他们的信号处理函数都是 my_handler 。</p>
 <p>从上面程序的输出结果我们可以知道是进程号等于 0 的进程发送的，哎我们知道的 init 的进程号是等于 1 ，那么进程号等于 0 的进程是啥呢？</p>
 <p><img src="/content/zh/images/cscore/images/funny/cat.webp" alt="cat" loading="lazy" /></p>
 <p>事实上这个 0 号进程就是位于内核的终端驱动程序，init 的进程号是 1 ，内核的进程号等于 0 ，是不是可以理解呢？😂</p>
@@ -373,7 +373,7 @@ received<span class="tok-w"> </span>a<span class="tok-w"> </span>signal<span cla
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-da-04combinations/"><span>较新</span>[数组总和III](https://leetcode.cn/problems/combination-sum-iii/)</a><a class="next" href="/posts/cscore-da-03combinations/"><span>较旧</span>[组合总和 II](https://leetcode.cn/problems/combination-sum-ii/)</a>    </nav>
+<a class="prev" href="/posts/cscore-da-04combinations/"><span>较新</span>[数组总和 III](https://leetcode.cn/problems/combination-sum-iii/)</a><a class="next" href="/posts/cscore-da-03combinations/"><span>较旧</span>[组合总和 II](https://leetcode.cn/problems/combination-sum-ii/)</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

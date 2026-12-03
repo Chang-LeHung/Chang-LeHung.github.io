@@ -7,8 +7,8 @@
 <meta name="description" content="Chang-LeHung（牧牛的铃铛）的个人站点：编程语言、虚拟机与编译器，以及 LLM agent 运行时与本地优先知识工具。">
 <meta property="og:title" content="标签：并发编程 · Chang-LeHung">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/tags/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/" aria-current="page">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/tags/" hreflang="en" lang="en">English</a>    </nav>
@@ -128,7 +128,7 @@
     </li>
     <li>
       <time datetime="2022-10-21">2022-10-21</time>
-      <a href="/posts/cscore-concurrency-18threadpoolmoreclosejdk/">自己动手写线程池——向JDK线程池进发</a>
+      <a href="/posts/cscore-concurrency-18threadpoolmoreclosejdk/">自己动手写线程池——向 JDK 线程池进发</a>
     </li>
     <li>
       <time datetime="2022-10-17">2022-10-17</time>
@@ -140,19 +140,19 @@
     </li>
     <li>
       <time datetime="2022-08-20">2022-08-20</time>
-      <a href="/posts/cscore-concurrency-15threadpoolv2/">彻底了解线程池原理——动手写一个低配版的ThreadPoolExecutor</a>
+      <a href="/posts/cscore-concurrency-15threadpoolv2/">彻底了解线程池原理——动手写一个低配版的 ThreadPoolExecutor</a>
     </li>
     <li>
       <time datetime="2022-08-17">2022-08-17</time>
-      <a href="/posts/cscore-concurrency-14threadpool/">彻底了解线程池的原理——40行从零开始自己写线程池</a>
+      <a href="/posts/cscore-concurrency-14threadpool/">彻底了解线程池的原理——40 行从零开始自己写线程池</a>
     </li>
     <li>
       <time datetime="2022-08-15">2022-08-15</time>
-      <a href="/posts/cscore-concurrency-13locksupport/">60行自己动手写LockSupport是什么体验？</a>
+      <a href="/posts/cscore-concurrency-13locksupport/">60 行自己动手写 LockSupport 是什么体验？</a>
     </li>
     <li>
       <time datetime="2022-08-14">2022-08-14</time>
-      <a href="/posts/cscore-concurrency-12blockingqueuesrc/">JDK数组阻塞队列源码深入剖析</a>
+      <a href="/posts/cscore-concurrency-12blockingqueuesrc/">JDK 数组阻塞队列源码深入剖析</a>
     </li>
     <li>
       <time datetime="2022-08-13">2022-08-13</time>
@@ -164,19 +164,19 @@
     </li>
     <li>
       <time datetime="2022-08-09">2022-08-09</time>
-      <a href="/posts/cscore-concurrency-09synchronized/">Synchronized锁升级原理与过程深入剖析</a>
+      <a href="/posts/cscore-concurrency-09synchronized/">Synchronized 锁升级原理与过程深入剖析</a>
     </li>
     <li>
       <time datetime="2022-08-07">2022-08-07</time>
-      <a href="/posts/cscore-concurrency-08synchronizedusage/">深入学习Synchronized各种使用方法</a>
+      <a href="/posts/cscore-concurrency-08synchronizedusage/">深入学习 Synchronized 各种使用方法</a>
     </li>
     <li>
       <time datetime="2022-08-05">2022-08-05</time>
-      <a href="/posts/cscore-concurrency-07futuretasksrc/">FutureTask源码深度剖析</a>
+      <a href="/posts/cscore-concurrency-07futuretasksrc/">FutureTask 源码深度剖析</a>
     </li>
     <li>
       <time datetime="2022-08-04">2022-08-04</time>
-      <a href="/posts/cscore-concurrency-06futuretask/">60行自己动手写FutureTask</a>
+      <a href="/posts/cscore-concurrency-06futuretask/">60 行自己动手写 FutureTask</a>
     </li>
     <li>
       <time datetime="2022-08-02">2022-08-02</time>
@@ -184,11 +184,11 @@
     </li>
     <li>
       <time datetime="2022-07-30">2022-07-30</time>
-      <a href="/posts/cscore-concurrency-04volatile/">万字长文：从计算机本源深入探寻volatile和Java内存模型</a>
+      <a href="/posts/cscore-concurrency-04volatile/">万字长文：从计算机本源深入探寻 volatile 和 Java 内存模型</a>
     </li>
     <li>
       <time datetime="2022-07-22">2022-07-22</time>
-      <a href="/posts/cscore-concurrency-03/">30行自己写并发工具类(Semaphore, CyclicBarrier, CountDownLatch)是什么体验？</a>
+      <a href="/posts/cscore-concurrency-03/">30 行自己写并发工具类(Semaphore, CyclicBarrier, CountDownLatch)是什么体验？</a>
     </li>
     <li>
       <time datetime="2022-07-20">2022-07-20</time>
@@ -196,7 +196,7 @@
     </li>
     <li>
       <time datetime="2022-07-17">2022-07-17</time>
-      <a href="/posts/cscore-concurrency-01-java/">并发开篇——带你从0到1建立并发知识体系的基石</a>
+      <a href="/posts/cscore-concurrency-01-java/">并发开篇——带你从 0 到 1 建立并发知识体系的基石</a>
     </li>
   </ul>
 </div>

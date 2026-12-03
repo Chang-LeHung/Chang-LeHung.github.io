@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArrayDeque（JDK双端队列）源码深度剖析 · Chang-LeHung</title>
-<meta name="description" content="前言 在本篇文章当中主要跟大家介绍 JDK 给我们提供的一种用数组实现的 双端队列 ，在之前的文章 LinkedList源码剖析当中 我们已经介绍了一种 双端队列 ，不过与 ArrayDeque 不同的是， LinkedList 的双端队列使用双向链表实现的。 双端队列整体分析 我们通常所谈论到的队">
-<meta property="og:title" content="ArrayDeque（JDK双端队列）源码深度剖析">
+<title>ArrayDeque（JDK 双端队列）源码深度剖析 · Chang-LeHung</title>
+<meta name="description" content="前言 在本篇文章当中主要跟大家介绍 JDK 给我们提供的一种用数组实现的 双端队列 ，在之前的文章 LinkedList 源码剖析当中 我们已经介绍了一种 双端队列 ，不过与 ArrayDeque 不同的是， LinkedList 的双端队列使用双向链表实现的。 双端队列整体分析 我们通常所谈论到的">
+<meta property="og:title" content="ArrayDeque（JDK 双端队列）源码深度剖析">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -57,7 +57,7 @@
 <article class="post">
   <div class="post-main">
     <header class="post-head">
-      <h1>ArrayDeque（JDK双端队列）源码深度剖析</h1>
+      <h1>ArrayDeque（JDK 双端队列）源码深度剖析</h1>
       <p class="post-meta">
         <time datetime="2022-07-14">2022-07-14</time>
         <span class="sep">·</span>4 分钟        <span class="sep">·</span><a class="taglink" href="/tags/容器/">容器</a>      </p>
@@ -65,7 +65,7 @@
 
     <div class="prose">
       <h2 id="前言">前言</h2>
-<p>在本篇文章当中主要跟大家介绍<code>JDK</code>给我们提供的一种用数组实现的<strong>双端队列</strong>，在之前的文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247483907&amp;idx=1&amp;sn=6281a11e6ed1917ecb3a10319474193d&amp;chksm=cf0c9e0af87b171c7193949b5b7eb0b8f813b05b3d3b96ea784df86a3dde4286ad03908122da&amp;token=883596793&amp;lang=zh_CN#rd">LinkedList源码剖析当中</a>我们已经介绍了一种<strong>双端队列</strong>，不过与<code>ArrayDeque</code>不同的是，<code>LinkedList</code>的双端队列使用双向链表实现的。</p>
+<p>在本篇文章当中主要跟大家介绍 <code>JDK</code> 给我们提供的一种用数组实现的<strong>双端队列</strong>，在之前的文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247483907&amp;idx=1&amp;sn=6281a11e6ed1917ecb3a10319474193d&amp;chksm=cf0c9e0af87b171c7193949b5b7eb0b8f813b05b3d3b96ea784df86a3dde4286ad03908122da&amp;token=883596793&amp;lang=zh_CN#rd">LinkedList 源码剖析当中</a>我们已经介绍了一种<strong>双端队列</strong>，不过与 <code>ArrayDeque</code> 不同的是，<code>LinkedList</code> 的双端队列使用双向链表实现的。</p>
 <h2 id="双端队列整体分析">双端队列整体分析</h2>
 <p>我们通常所谈论到的队列都是一端进一端出，而双端队列的两端则都是可进可出。下面是双端队列的几个操作：</p>
 <ul>
@@ -151,7 +151,7 @@
   <rect x="582.5" y="66.5" width="40" height="33" fill="none" stroke="#444"
         stroke-width="1.5" stroke-dasharray="5 4"/>
   <text x="602.5" y="91" font-size="26" fill="#000" text-anchor="middle">2</text>
-</svg></figure><p>而在<code>ArrayDeque</code>当中也给我们提供了对应的方法去实现，比如下面这个例子就是上图对应的代码操作：</p>
+</svg></figure><p>而在 <code>ArrayDeque</code> 当中也给我们提供了对应的方法去实现，比如下面这个例子就是上图对应的代码操作：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">test</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">ArrayDeque</span><span class="tok-o">&lt;</span><span class="tok-n">Integer</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">deque</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">ArrayDeque</span><span class="tok-o">&lt;&gt;</span><span class="tok-p">();</span>
 <span class="tok-w">    </span><span class="tok-n">deque</span><span class="tok-p">.</span><span class="tok-na">addLast</span><span class="tok-p">(</span><span class="tok-mi">100</span><span class="tok-p">);</span>
@@ -171,8 +171,8 @@
 <span class="tok-o">[</span><span class="tok-mi">55</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-mi">100</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-o">-</span><span class="tok-mi">55</span><span class="tok-o">]</span>
 <span class="tok-o">[</span><span class="tok-mi">100</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-o">-</span><span class="tok-mi">55</span><span class="tok-o">]</span>
 <span class="tok-o">[</span><span class="tok-mi">100</span><span class="tok-o">]</span>
-</code></pre></div><h2 id="数组实现arraydeque双端队列的原理">数组实现ArrayDeque(双端队列)的原理</h2>
-<p><code>ArrayDeque</code>底层是使用数组实现的，而且数组的长度必须是<code>2</code>的整数次幂，这么操作的原因是为了后面位运算好操作。在<code>ArrayDeque</code>当中有两个整形变量<code>head</code>和<code>tail</code>，分别指向右侧的第一个进入队列的数据和左侧第一个进行队列的数据，整个内存布局如下图所示：</p>
+</code></pre></div><h2 id="数组实现-arraydeque双端队列-的原理">数组实现 ArrayDeque(双端队列) 的原理</h2>
+<p><code>ArrayDeque</code> 底层是使用数组实现的，而且数组的长度必须是 <code>2</code> 的整数次幂，这么操作的原因是为了后面位运算好操作。在 <code>ArrayDeque</code> 当中有两个整形变量 <code>head</code> 和 <code>tail</code>，分别指向右侧的第一个进入队列的数据和左侧第一个进行队列的数据，整个内存布局如下图所示：</p>
 <figure class="diagram svg-figure" id="figure-5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 352" role="img" aria-label="数组的 0 到 15 号格子，0 到 3 与 8 到 15 存有数据，下方 tail=4 与 head=8 两个标注分别指向 4 号和 8 号格子，左上角是图例" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-06" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -227,7 +227,7 @@
   <path d="M472 282.5 V200" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-06)"/>
   <rect x="533" y="263" width="84" height="40" rx="6" fill="#ffcccc" stroke="#444" stroke-width="1.5"/>
   <text x="575" y="289" font-size="20" fill="#000" text-anchor="middle">head=8</text>
-</svg></figure><p>其中<code>tail</code>指的位置没有数据，<code>head</code>指的位置存在数据。</p>
+</svg></figure><p>其中 <code>tail</code> 指的位置没有数据，<code>head</code> 指的位置存在数据。</p>
 <ul>
 <li>当我们需要从左往右增加数据时（入队），内存当中数据变化情况如下：</li>
 </ul>
@@ -762,7 +762,7 @@
   </g>
 
   <line x1="68" y1="292" x2="832" y2="292" stroke="#444" stroke-width="1.5"/>
-</svg></figure><p>上图当中队列左侧的如队顺序是0, 1, 2, 3，右侧入队的顺序为15, 14, 13, 12, 11, 10, 9, 8，因此在逻辑上我们的队列当中的数据布局如下图所示：</p>
+</svg></figure><p>上图当中队列左侧的如队顺序是 0, 1, 2, 3，右侧入队的顺序为 15, 14, 13, 12, 11, 10, 9, 8，因此在逻辑上我们的队列当中的数据布局如下图所示：</p>
 <figure class="diagram svg-figure" id="figure-11"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 814 110" role="img" aria-label="ArrayDeque 的环形数组布局：四个格子依次存放 3、2、1、0，再跳到 15 到 8，上下两条横线表示数组首尾相接" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <!-- 上下两条横线：数组首尾相接 -->
   <g stroke="#404040" stroke-width="1.5">
@@ -845,7 +845,7 @@
     <text x="662" y="57">14</text>
     <text x="702" y="57">15</text>
   </g>
-</svg></figure><h2 id="arraydeque类关键字段分析">ArrayDeque类关键字段分析</h2>
+</svg></figure><h2 id="arraydeque-类关键字段分析">ArrayDeque 类关键字段分析</h2>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-c1">// 底层用于存储具体数据的数组</span>
 <span class="tok-kd">transient</span><span class="tok-w"> </span><span class="tok-n">Object</span><span class="tok-o">[]</span><span class="tok-w"> </span><span class="tok-n">elements</span><span class="tok-p">;</span>
 <span class="tok-c1">// 这就是前面谈到的 head</span>
@@ -854,10 +854,10 @@
 <span class="tok-kd">transient</span><span class="tok-w"> </span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-n">tail</span><span class="tok-p">;</span>
 <span class="tok-c1">// MIN_INITIAL_CAPACITY 表示数组 elements 的最短长度</span>
 <span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-kd">static</span><span class="tok-w"> </span><span class="tok-kd">final</span><span class="tok-w"> </span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-n">MIN_INITIAL_CAPACITY</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">8</span><span class="tok-p">;</span>
-</code></pre></div><p>以上就是<code>ArrayDeque</code>当中的最主要的字段，其含义还是比较容易理解的！</p>
-<h2 id="arraydeque构造函数分析">ArrayDeque构造函数分析</h2>
+</code></pre></div><p>以上就是 <code>ArrayDeque</code> 当中的最主要的字段，其含义还是比较容易理解的！</p>
+<h2 id="arraydeque-构造函数分析">ArrayDeque 构造函数分析</h2>
 <ul>
-<li>默认构造函数，数组默认申请的长度为<code>16</code>。</li>
+<li>默认构造函数，数组默认申请的长度为 <code>16</code>。</li>
 </ul>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-nf">ArrayDeque</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">elements</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">Object</span><span class="tok-o">[</span><span class="tok-mi">16</span><span class="tok-o">]</span><span class="tok-p">;</span>
@@ -890,8 +890,8 @@
 <span class="tok-w">    </span><span class="tok-p">}</span>
 <span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-n">initialCapacity</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>上面的最难理解的就是函数<code>calculateSize</code>了，他的主要作用是如果用户输入的长度小于<code>MIN_INITIAL_CAPACITY</code>时，返回<code>MIN_INITIAL_CAPACITY</code>。否则返回比<code>initialCapacity</code>大的第一个是<code>2</code>的整数幂的整数，比如说如果输入的是<code>9</code>返回的<code>16</code>，输入<code>4</code>返回<code>8</code>。</p>
-<p><code>calculateSize</code>的代码还是很难理解的，让我们一点一点的来分析。首先我们使用一个<code>2</code>的整数次幂的数进行上面<code>移位操作</code>的操作！</p>
+</code></pre></div><p>上面的最难理解的就是函数 <code>calculateSize</code> 了，他的主要作用是如果用户输入的长度小于 <code>MIN_INITIAL_CAPACITY</code> 时，返回 <code>MIN_INITIAL_CAPACITY</code>。否则返回比 <code>initialCapacity</code> 大的第一个是 <code>2</code> 的整数幂的整数，比如说如果输入的是 <code>9</code> 返回的 <code>16</code>，输入 <code>4</code> 返回 <code>8</code>。</p>
+<p><code>calculateSize</code> 的代码还是很难理解的，让我们一点一点的来分析。首先我们使用一个 <code>2</code> 的整数次幂的数进行上面 <code>移位操作</code> 的操作！</p>
 <figure class="diagram svg-figure" id="figure-13"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 857 537" role="img" aria-label="把 8 位二进制数依次右移一位、两位、四位后与原数做异或，得到 1111 1111、0000 0000" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-hashmap17" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -1235,7 +1235,7 @@
     <path d="M168 35 H75 V124"/>
     <path d="M136 142 H164"/>
   </g>
-</svg></figure><p>从上图当中我们会发现，我们在一个数的二进制数的32位放一个<code>1</code>，经过移位之后最终<code>32</code>位的比特数字全部变成了<code>1</code>。根据上面数字变化的规律我们可以发现，任何一个比特经过上面移位的变化，这个比特后面的<code>31</code>个比特位都会变成<code>1</code>，像下图那样：</p>
+</svg></figure><p>从上图当中我们会发现，我们在一个数的二进制数的 32 位放一个 <code>1</code>，经过移位之后最终 <code>32</code> 位的比特数字全部变成了 <code>1</code>。根据上面数字变化的规律我们可以发现，任何一个比特经过上面移位的变化，这个比特后面的 <code>31</code> 个比特位都会变成 <code>1</code>，像下图那样：</p>
 <figure class="diagram svg-figure" id="figure-15"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1178 237" role="img" aria-label="移位前后的 32 位比特示意：实线格为已有数据，右侧虚线格表示超出 int 范围的位置" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-hashmap23" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -1307,7 +1307,7 @@
 
   <!-- 说明 -->
   <text x="25" y="199" font-size="22" letter-spacing="0.45" fill="#000">因为一个int类型只有32位，虚线位置没有数据，画虚线只是为了表示清楚，经过移位操作之后，会有32位比特数为1</text>
-</svg></figure><p>因此上述的移位操作的结果只取决于最高一位的比特值为<code>1</code>，移位操作后它后面的所有比特位的值全为<code>1</code>，而在上面函数的最后，我们返回的结果就是上面移位之后的结果 <code>+1</code>。又因为移位之后最高位的<code>1</code>到最低位的<code>1</code>之间的比特值全为<code>1</code>，当我们<code>+1</code>之后他会不断的进位，最终只有一个比特位置是<code>1</code>，因此它是<code>2</code>的整数倍。</p>
+</svg></figure><p>因此上述的移位操作的结果只取决于最高一位的比特值为 <code>1</code>，移位操作后它后面的所有比特位的值全为 <code>1</code>，而在上面函数的最后，我们返回的结果就是上面移位之后的结果 <code>+1</code>。又因为移位之后最高位的 <code>1</code> 到最低位的 <code>1</code> 之间的比特值全为 <code>1</code>，当我们 <code>+1</code> 之后他会不断的进位，最终只有一个比特位置是 <code>1</code>，因此它是 <code>2</code> 的整数倍。</p>
 <figure class="diagram svg-figure" id="figure-16"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836 225" role="img" aria-label="两个 32 位比特数相加，结果中一格变成 0001，表示进位" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <!-- 第一行 -->
   <g fill="#fff" stroke="#000" stroke-width="1.5">
@@ -1382,9 +1382,9 @@
     <text x="746.25" y="174">0000</text>
   </g>
   <text x="290" y="174" font-size="22" fill="#fff" text-anchor="middle">0001</text>
-</svg></figure><p>经过上述过程分析，我们就可以立即函数<code>calculateSize</code>了。</p>
-<h2 id="arraydeque关键函数分析">ArrayDeque关键函数分析</h2>
-<h3 id="addlast函数分析">addLast函数分析</h3>
+</svg></figure><p>经过上述过程分析，我们就可以立即函数 <code>calculateSize</code> 了。</p>
+<h2 id="arraydeque-关键函数分析">ArrayDeque 关键函数分析</h2>
+<h3 id="addlast-函数分析">addLast 函数分析</h3>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-c1">// tail 的初始值为 0 </span>
 <span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">addLast</span><span class="tok-p">(</span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-n">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">e</span><span class="tok-w"> </span><span class="tok-o">==</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">)</span>
@@ -1397,9 +1397,9 @@
 <span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">tail</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">tail</span><span class="tok-w"> </span><span class="tok-o">+</span><span class="tok-w"> </span><span class="tok-mi">1</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-o">&amp;</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">elements</span><span class="tok-p">.</span><span class="tok-na">length</span><span class="tok-w"> </span><span class="tok-o">-</span><span class="tok-w"> </span><span class="tok-mi">1</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-o">==</span><span class="tok-w"> </span><span class="tok-n">head</span><span class="tok-p">)</span>
 <span class="tok-w">        </span><span class="tok-n">doubleCapacity</span><span class="tok-p">();</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>代码<code>(tail + 1) &amp; (elements.length - 1) == (tail + 1) % elements.length</code>成立的原因是任意一个数<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math>对<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow></math>进行取余数操作和<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math>跟<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math>进行<code>&amp;</code>运算的结果相等，即：</p>
-<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mi>&#x00025;</mi><msup><mn>2</mn><mi>n</mi></msup><mo>&#x0003D;</mo><mi>a</mi><mi>&#x00026;</mi><mo stretchy="false">&#x00028;</mo><msup><mn>2</mn><mi>n</mi></msup><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></div><p>从上面的代码来看下标为<code>tail</code>的位置是没有数据的，是一个空位置。</p>
-<h3 id="addfirst函数分析">addFirst函数分析</h3>
+</code></pre></div><p>代码 <code>(tail + 1) &amp; (elements.length - 1) == (tail + 1) % elements.length</code> 成立的原因是任意一个数<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math>对<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow></math>进行取余数操作和<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math>跟<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math>进行 <code>&amp;</code> 运算的结果相等，即：</p>
+<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mi>&#x00025;</mi><msup><mn>2</mn><mi>n</mi></msup><mo>&#x0003D;</mo><mi>a</mi><mi>&#x00026;</mi><mo stretchy="false">&#x00028;</mo><msup><mn>2</mn><mi>n</mi></msup><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></div><p>从上面的代码来看下标为 <code>tail</code> 的位置是没有数据的，是一个空位置。</p>
+<h3 id="addfirst-函数分析">addFirst 函数分析</h3>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-c1">// head 的初始值为 0 </span>
 <span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">addFirst</span><span class="tok-p">(</span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-n">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">e</span><span class="tok-w"> </span><span class="tok-o">==</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">)</span>
@@ -1413,8 +1413,8 @@
 <span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">head</span><span class="tok-w"> </span><span class="tok-o">==</span><span class="tok-w"> </span><span class="tok-n">tail</span><span class="tok-p">)</span>
 <span class="tok-w">        </span><span class="tok-n">doubleCapacity</span><span class="tok-p">();</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>上面代码操作结果和上文当中我们提到的，在队列当中从右向左加入数据一样。从上面的代码看，我们可以发现下标为<code>head</code>的位置是存在数据的。</p>
-<h3 id="doublecapacity函数分析">doubleCapacity函数分析</h3>
+</code></pre></div><p>上面代码操作结果和上文当中我们提到的，在队列当中从右向左加入数据一样。从上面的代码看，我们可以发现下标为 <code>head</code> 的位置是存在数据的。</p>
+<h3 id="doublecapacity-函数分析">doubleCapacity 函数分析</h3>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">doubleCapacity</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-k">assert</span><span class="tok-w"> </span><span class="tok-n">head</span><span class="tok-w"> </span><span class="tok-o">==</span><span class="tok-w"> </span><span class="tok-n">tail</span><span class="tok-p">;</span>
 <span class="tok-w">    </span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-n">p</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-n">head</span><span class="tok-p">;</span>
@@ -1576,7 +1576,7 @@
   <path d="M200 543 H667" fill="none" stroke="#444" stroke-width="1.5"/>
   <text x="697" y="524" font-size="21">数组数据对应的逻辑顺序</text>
 </svg></figure><p>扩容之后将原来数组的数据拷贝到了新数组当中，虽然数据在旧数组和新数组当中的顺序发生变化了，但是他们的相对顺序却没有发生变化，他们的逻辑顺序也是一样的，这里的逻辑可能有点绕，大家在这里可以好好思考一下。</p>
-<h4 id="polllast和pollfirst函数分析">pollLast和pollFirst函数分析</h4>
+<h4 id="polllast-和-pollfirst-函数分析">pollLast 和 pollFirst 函数分析</h4>
 <p>这两个函数的代码就比较简单了，大家可以根据前文所谈到的内容和图示去理解下面的代码。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-nf">pollLast</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-c1">// 计算出待删除的数据的下标</span>
@@ -1604,8 +1604,8 @@
 <span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-n">result</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
 </code></pre></div><h2 id="总结">总结</h2>
-<p>在本篇文章当中，主要跟大家分享了<code>ArrayDeque</code>的设计原理，和他的底层实现过程。<code>ArrayDeque</code>底层数组当中的数据顺序和队列的逻辑顺序这部分可能比较抽象，大家可以根据图示好好体会一下！！！</p>
-<p>以上就是本篇文章的所有内容了，希望大家有所收获，我是LeHung，我们下期再见！！！都看到这里了，给孩子一个赞（star）吧，<img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" />免费的哦！！！<img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /></p>
+<p>在本篇文章当中，主要跟大家分享了 <code>ArrayDeque</code> 的设计原理，和他的底层实现过程。<code>ArrayDeque</code> 底层数组当中的数据顺序和队列的逻辑顺序这部分可能比较抽象，大家可以根据图示好好体会一下！！！</p>
+<p>以上就是本篇文章的所有内容了，希望大家有所收获，我是 LeHung，我们下期再见！！！都看到这里了，给孩子一个赞（star）吧，<img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" />免费的哦！！！<img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /><img src="/content/zh/images/cscore/images/qz.webp" alt="qz" loading="lazy" /></p>
 <hr />
 <p>更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：一无是处的研究僧，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>
@@ -1614,7 +1614,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-container-03-array/"><span>较新</span>数组容器(ArrayList)设计与Java实现</a><a class="next" href="/posts/arraylist-design/"><span>较旧</span>数组容器(ArrayList)设计与Java实现</a>    </nav>
+<a class="prev" href="/posts/cscore-container-03-array/"><span>较新</span>数组容器(ArrayList)设计与 Java 实现</a><a class="next" href="/posts/arraylist-design/"><span>较旧</span>数组容器(ArrayList)设计与 Java 实现</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>
@@ -1643,14 +1643,14 @@
     <ol>
       <li class="toc-l2"><a href="#前言">前言</a></li>
       <li class="toc-l2"><a href="#双端队列整体分析">双端队列整体分析</a></li>
-      <li class="toc-l2"><a href="#数组实现arraydeque双端队列的原理">数组实现ArrayDeque(双端队列)的原理</a></li>
+      <li class="toc-l2"><a href="#数组实现-arraydeque双端队列-的原理">数组实现 ArrayDeque(双端队列) 的原理</a></li>
       <li class="toc-l2"><a href="#底层数据遍历顺序和逻辑顺序">底层数据遍历顺序和逻辑顺序</a></li>
-      <li class="toc-l2"><a href="#arraydeque类关键字段分析">ArrayDeque类关键字段分析</a></li>
-      <li class="toc-l2"><a href="#arraydeque构造函数分析">ArrayDeque构造函数分析</a></li>
-      <li class="toc-l2"><a href="#arraydeque关键函数分析">ArrayDeque关键函数分析</a></li>
-      <li class="toc-l3"><a href="#addlast函数分析">addLast函数分析</a></li>
-      <li class="toc-l3"><a href="#addfirst函数分析">addFirst函数分析</a></li>
-      <li class="toc-l3"><a href="#doublecapacity函数分析">doubleCapacity函数分析</a></li>
+      <li class="toc-l2"><a href="#arraydeque-类关键字段分析">ArrayDeque 类关键字段分析</a></li>
+      <li class="toc-l2"><a href="#arraydeque-构造函数分析">ArrayDeque 构造函数分析</a></li>
+      <li class="toc-l2"><a href="#arraydeque-关键函数分析">ArrayDeque 关键函数分析</a></li>
+      <li class="toc-l3"><a href="#addlast-函数分析">addLast 函数分析</a></li>
+      <li class="toc-l3"><a href="#addfirst-函数分析">addFirst 函数分析</a></li>
+      <li class="toc-l3"><a href="#doublecapacity-函数分析">doubleCapacity 函数分析</a></li>
       <li class="toc-l2"><a href="#总结">总结</a></li>
     </ol>
   </aside>

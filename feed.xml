@@ -5,7 +5,7 @@
     <link>https://chang-lehung.github.io/</link>
     <description>Chang-LeHung（牧牛的铃铛）的个人站点：编程语言、虚拟机与编译器，以及 LLM agent 运行时与本地优先知识工具。</description>
     <language>zh</language>
-    <lastBuildDate>Tue, 24 Nov 2026 17:14:22 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 02:13:22 +0000</lastBuildDate>
     <atom:link href="https://chang-lehung.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Python 3.14 新特性</title>
@@ -22,14 +22,14 @@
       <description>在前面的文章当中我们详细的对于 pyc 文件的结构进行了分析，pyc 文件主要有下面的四个部分组成：魔术、 Bite Filed 、修改日期和 Code Object 组成。在前面的文章当中我们已经对前面三个部分进行了字节角度的分析，直接从 pyc 文件当中读取对应的数据并且打印出来了。而在本篇文章</description>
 <category>Python</category><category>虚拟机</category>    </item>
     <item>
-      <title>深入理解python虚拟机：调试器实现原理与源码分析</title>
+      <title>深入理解 python 虚拟机：调试器实现原理与源码分析</title>
       <link>https://chang-lehung.github.io/posts/cpython-pvm-08debugger/</link>
       <guid isPermaLink="true">https://chang-lehung.github.io/posts/cpython-pvm-08debugger/</guid>
       <pubDate>Sat, 28 Jun 2025 00:00:00 +0000</pubDate>
       <description>调试器是一个编程语言非常重要的部分，调试器是一种用于诊断和修复代码错误（或称为 bug）的工具，它允许开发者在程序执行时逐步查看和分析代码的状态和行为，它可以帮助开发者诊断和修复代码错误，理解程序的行为，优化性能。无论在哪种编程语言中，调试器都是一个强大的工具，对于提高开发效率和代码质量都起着积极的</description>
 <category>Python</category><category>虚拟机</category>    </item>
     <item>
-      <title>深入理解python虚拟机：程序执行的载体——栈帧</title>
+      <title>深入理解 python 虚拟机：程序执行的载体——栈帧</title>
       <link>https://chang-lehung.github.io/posts/cpython-pvm-07frameobject/</link>
       <guid isPermaLink="true">https://chang-lehung.github.io/posts/cpython-pvm-07frameobject/</guid>
       <pubDate>Sat, 07 Jun 2025 00:00:00 +0000</pubDate>
@@ -78,11 +78,11 @@
       <description>在本篇文章当中主要给大家介绍一下 .py 文件在被编译之后对应的 pyc 文件结构，pyc 文件当中的一个核心内容就是 python 字节码。 pyc 文件 pyc 文件是 Python 在解释执行源代码时生成的一种字节码文件，它包含了源代码的编译结果和相关的元数据信息，以便于 Python 可以更</description>
 <category>Python</category><category>虚拟机</category>    </item>
     <item>
-      <title>深入理解Python虚拟机：super的超级魔法</title>
+      <title>深入理解 Python 虚拟机：super 的超级魔法</title>
       <link>https://chang-lehung.github.io/posts/cpython-obsy-07super/</link>
       <guid isPermaLink="true">https://chang-lehung.github.io/posts/cpython-obsy-07super/</guid>
       <pubDate>Sat, 11 Jan 2025 00:00:00 +0000</pubDate>
-      <description>介绍 在本篇文章中，我们将深入探讨Python中的 super 函数的使用和原理。 super 函数作为Python虚拟机中强大的功能之一，可以帮助我们更灵活地使用继承和多重继承。 super函数的使用 在Python中，我们经常使用继承来构建类的层次结构。当子类继承了父类的属性和方法时，有时我们需</description>
+      <description>介绍 在本篇文章中，我们将深入探讨 Python 中的 super 函数的使用和原理。 super 函数作为 Python 虚拟机中强大的功能之一，可以帮助我们更灵活地使用继承和多重继承。 super 函数的使用 在 Python 中，我们经常使用继承来构建类的层次结构。当子类继承了父类的属性和方法</description>
 <category>Python</category><category>面向对象</category>    </item>
     <item>
       <title>深入理解 python 虚拟机：花里胡哨的魔术方法</title>
@@ -96,7 +96,7 @@
       <link>https://chang-lehung.github.io/posts/cpython-obsy-05magicmethod/</link>
       <guid isPermaLink="true">https://chang-lehung.github.io/posts/cpython-obsy-05magicmethod/</guid>
       <pubDate>Sat, 30 Nov 2024 00:00:00 +0000</pubDate>
-      <description>在本篇文章当中主要给大家介绍在 python 当中一些常见的魔术方法，本篇文章主要是关于与数学计算相关的一些魔术方法，在很多科学计算的包当中都使用到了这些魔术方法。 大小比较 当我们在Python中定义自己的类时，可以通过重写一些特殊方法来改变对象的比较行为。这些特殊方法包括 __lt__ 、 __</description>
+      <description>在本篇文章当中主要给大家介绍在 python 当中一些常见的魔术方法，本篇文章主要是关于与数学计算相关的一些魔术方法，在很多科学计算的包当中都使用到了这些魔术方法。 大小比较 当我们在 Python 中定义自己的类时，可以通过重写一些特殊方法来改变对象的比较行为。这些特殊方法包括 __lt__ 、 </description>
 <category>Python</category><category>面向对象</category>    </item>
     <item>
       <title>深入理解 python 虚拟机：多继承与 mro</title>
@@ -117,10 +117,10 @@
       <link>https://chang-lehung.github.io/posts/cpython-obsy-02application/</link>
       <guid isPermaLink="true">https://chang-lehung.github.io/posts/cpython-obsy-02application/</guid>
       <pubDate>Sat, 28 Sep 2024 00:00:00 +0000</pubDate>
-      <description>在本篇文章当中主要给大家介绍描述器在 python 语言当中有哪些应用，主要介绍如何使用 python 语言实现 python 内置的 proterty 、staticmethod 和 class method 。 property 当你在编写Python代码时，你可能会遇到一些需要通过方法来访问或</description>
+      <description>在本篇文章当中主要给大家介绍描述器在 python 语言当中有哪些应用，主要介绍如何使用 python 语言实现 python 内置的 proterty 、staticmethod 和 class method 。 property 当你在编写 Python 代码时，你可能会遇到一些需要通过方法来访</description>
 <category>Python</category><category>面向对象</category>    </item>
     <item>
-      <title>深入理解python虚拟机：黑科技的幕后英雄——描述器</title>
+      <title>深入理解 python 虚拟机：黑科技的幕后英雄——描述器</title>
       <link>https://chang-lehung.github.io/posts/cpython-obsy-01class/</link>
       <guid isPermaLink="true">https://chang-lehung.github.io/posts/cpython-obsy-01class/</guid>
       <pubDate>Sat, 07 Sep 2024 00:00:00 +0000</pubDate>

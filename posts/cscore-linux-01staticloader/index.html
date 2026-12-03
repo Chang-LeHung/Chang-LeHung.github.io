@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>静态加载器 · Chang-LeHung</title>
-<meta name="description" content="通常我们程序的加载时通过fork execve系统调用进行加载的。然后在execve当中会对elf文件进行解析，将程序头表当中指定的需要加载的数据，使用mmap将数据加载到内存当中。如果我们想要不使用系统调用去加载程序的话，也就是说在用户态加载程序的话，我们就需要模拟execve的功能。 程序的执行">
+<meta name="description" content="通常我们程序的加载时通过 fork execve 系统调用进行加载的。然后在 execve 当中会对 elf 文件进行解析，将程序头表当中指定的需要加载的数据，使用 mmap 将数据加载到内存当中。如果我们想要不使用系统调用去加载程序的话，也就是说在用户态加载程序的话，我们就需要模拟 execve ">
 <meta property="og:title" content="静态加载器">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -64,10 +64,10 @@
     </header>
 
     <div class="prose">
-      <p>通常我们程序的加载时通过fork execve系统调用进行加载的。然后在execve当中会对elf文件进行解析，将程序头表当中指定的需要加载的数据，使用mmap将数据加载到内存当中。如果我们想要不使用系统调用去加载程序的话，也就是说在用户态加载程序的话，我们就需要模拟execve的功能。</p>
-<p>程序的执行就是不断的从内存当中加载指令然后译码执行，如果想要完成我们自己的加载器我们只需要给进程创建它需要的初始状态即可（execve也是给进程创建一个初始状态，然后将程序的第一条指令地址放入rip，程序就执行起来了），程序的初始状态主要有两个部分一个是栈的状态，另外一个是寄存器的状态。</p>
-<p>一个进程的初始状态在手册当中是确定下来的，我们只需要了解手册当中对程序初始状态的规定，然后将代码和数据映射到地址空间当中即可，而代码和数据映射到地址空间中的什么位置在程序头表当中已经设置好了，我们只需要从elf文件当中读入程序头表然后得到虚拟地址空间和elf文件之间的映射关系，然后将elf文件需要加载的位置，加载到对应的虚拟地址空间即可，这里主要是为程序的执行准备好了代码和数据，下一步就是需要准备寄存器状态。</p>
-<p>上面是手册对于一个进程初始状态的规定，寄存器rsp指向的位置存放的是命令行参数的个数，也就是argc，之后从低地址向高地址变化的依次为每一个argv指针，在argv的结束位置放入一个8字节的0，也就是NULL，然后继续放入系统环境变量的值，最后在系统环境变量结束后的位置，再放入一个8字节的0，最后在放入一些辅助向量的结构体，并且最后一个辅助向量为 AT_NULL，表示辅助向量的结束（后面没有辅助向量了）。整个栈的空间变化大致如下（下面是32位的情况，64为也大致相同，只是占用的字节大小发生了变化）</p>
+      <p>通常我们程序的加载时通过 fork execve 系统调用进行加载的。然后在 execve 当中会对 elf 文件进行解析，将程序头表当中指定的需要加载的数据，使用 mmap 将数据加载到内存当中。如果我们想要不使用系统调用去加载程序的话，也就是说在用户态加载程序的话，我们就需要模拟 execve 的功能。</p>
+<p>程序的执行就是不断的从内存当中加载指令然后译码执行，如果想要完成我们自己的加载器我们只需要给进程创建它需要的初始状态即可（execve 也是给进程创建一个初始状态，然后将程序的第一条指令地址放入 rip，程序就执行起来了），程序的初始状态主要有两个部分一个是栈的状态，另外一个是寄存器的状态。</p>
+<p>一个进程的初始状态在手册当中是确定下来的，我们只需要了解手册当中对程序初始状态的规定，然后将代码和数据映射到地址空间当中即可，而代码和数据映射到地址空间中的什么位置在程序头表当中已经设置好了，我们只需要从 elf 文件当中读入程序头表然后得到虚拟地址空间和 elf 文件之间的映射关系，然后将 elf 文件需要加载的位置，加载到对应的虚拟地址空间即可，这里主要是为程序的执行准备好了代码和数据，下一步就是需要准备寄存器状态。</p>
+<p>上面是手册对于一个进程初始状态的规定，寄存器 rsp 指向的位置存放的是命令行参数的个数，也就是 argc，之后从低地址向高地址变化的依次为每一个 argv 指针，在 argv 的结束位置放入一个 8 字节的 0，也就是 NULL，然后继续放入系统环境变量的值，最后在系统环境变量结束后的位置，再放入一个 8 字节的 0，最后在放入一些辅助向量的结构体，并且最后一个辅助向量为 AT_NULL，表示辅助向量的结束（后面没有辅助向量了）。整个栈的空间变化大致如下（下面是 32 位的情况，64 为也大致相同，只是占用的字节大小发生了变化）</p>
 <div class="code-block" data-lang=""><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code>position            content                     size (bytes) + comment
   ------------------------------------------------------------------------
   stack pointer -&gt;  [ argc = number of args ]     4
@@ -91,7 +91,7 @@
 <ul>
 <li>rip 指向第一条指令</li>
 <li>rsp 指向栈顶（上面所谈到的进程的初始栈）。</li>
-<li>rdx 赋值为0即可。</li>
+<li>rdx 赋值为 0 即可。</li>
 </ul>
 <p>静态加载器的代码：</p>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;stdint.h&gt;</span>
@@ -184,7 +184,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-linux-02ls/"><span>较新</span>Linux命令系列之ls——原来最简单的ls这么复杂</a><a class="next" href="/posts/cscore-linux-01top/"><span>较旧</span>Linux命令系列之top——里面藏着很多鲜为人知的宝藏知识</a>    </nav>
+<a class="prev" href="/posts/cscore-linux-02ls/"><span>较新</span>Linux 命令系列之 ls——原来最简单的 ls 这么复杂</a><a class="next" href="/posts/cscore-linux-01top/"><span>较旧</span>Linux 命令系列之 top——里面藏着很多鲜为人知的宝藏知识</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

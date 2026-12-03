@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[数组总和III](https://leetcode.cn/problems/combination-sum-iii/) · Chang-LeHung</title>
-<meta name="description" content="题目 找出所有相加之和为 n 的 k 个数的组合，且满足下列条件： 只使用数字1到9 每个数字 最多使用一次 返回 所有可能的有效组合的列表 。该列表不能包含相同的组合两次，组合可以以任何顺序返回。 示例1： 复制 输入 : k = 3 , n = 7 输出 : [[ 1 , 2 , 4 ]] 解释">
-<meta property="og:title" content="[数组总和III](https://leetcode.cn/problems/combination-sum-iii/)">
+<title>[数组总和 III](https://leetcode.cn/problems/combination-sum-iii/) · Chang-LeHung</title>
+<meta name="description" content="题目 找出所有相加之和为 n 的 k 个数的组合，且满足下列条件： 只使用数字 1 到 9 每个数字 最多使用一次 返回 所有可能的有效组合的列表 。该列表不能包含相同的组合两次，组合可以以任何顺序返回。 示例 1： 复制 输入 : k = 3 , n = 7 输出 : [[ 1 , 2 , 4 ]">
+<meta property="og:title" content="[数组总和 III](https://leetcode.cn/problems/combination-sum-iii/)">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -57,7 +57,7 @@
 <article class="post">
   <div class="post-main">
     <header class="post-head">
-      <h1>[数组总和III](https://leetcode.cn/problems/combination-sum-iii/)</h1>
+      <h1>[数组总和 III](https://leetcode.cn/problems/combination-sum-iii/)</h1>
       <p class="post-meta">
         <time datetime="2022-11-28">2022-11-28</time>
         <span class="sep">·</span>4 分钟        <span class="sep">·</span><a class="taglink" href="/tags/数据结构与算法/">数据结构与算法</a>      </p>
@@ -67,11 +67,11 @@
       <h2 id="题目">题目</h2>
 <blockquote>
 <p>找出所有相加之和为 n 的 k 个数的组合，且满足下列条件：</p>
-<p>只使用数字1到9
+<p>只使用数字 1 到 9
 每个数字 最多使用一次
 返回 所有可能的有效组合的列表 。该列表不能包含相同的组合两次，组合可以以任何顺序返回。</p>
 </blockquote>
-<p>示例1：</p>
+<p>示例 1：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-nl">输入</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-n">k</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">3</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">n</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">7</span>
 <span class="tok-nl">输出</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-o">[[</span><span class="tok-mi">1</span><span class="tok-p">,</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">4</span><span class="tok-o">]]</span>
 <span class="tok-nl">解释</span><span class="tok-p">:</span>
@@ -86,10 +86,10 @@
 <span class="tok-mi">2</span><span class="tok-w"> </span><span class="tok-o">+</span><span class="tok-w"> </span><span class="tok-mi">3</span><span class="tok-w"> </span><span class="tok-o">+</span><span class="tok-w"> </span><span class="tok-mi">4</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">9</span>
 <span class="tok-n">没有其他符合的组合了</span><span class="tok-err">。</span>
 </code></pre></div><h2 id="问题分析">问题分析</h2>
-<p>在这道题目当中我们需要从1-9几个数中间选择固定数目的数据去组合得到一个指定的结果。很显然这是一个组合问题，一般组合问题我们都可以使用回溯算法进行求解，在本篇文章当中我们主要通过介绍两种在回溯问题当中比较常用的分析方法，下面我们使用这两种分析方法去分析这个题目。</p>
+<p>在这道题目当中我们需要从 1-9 几个数中间选择固定数目的数据去组合得到一个指定的结果。很显然这是一个组合问题，一般组合问题我们都可以使用回溯算法进行求解，在本篇文章当中我们主要通过介绍两种在回溯问题当中比较常用的分析方法，下面我们使用这两种分析方法去分析这个题目。</p>
 <h2 id="解法分析">解法分析</h2>
 <h3 id="解法一选择和不选择">解法一：选择和不选择</h3>
-<p>首先我们先降低一下这个数据的要求，我们要在1-3之间进行选择，指定数据的个数和相加之和。在这个问题当中对于每一个数据来说我们都用两种选择：将这个数据放入求和列表当中或者不将其放入求和列表当中。因此我们可以画出如下的求解树（对于每一个数据都有选和不选两种情况，每一层是针对一个具体的数据）：</p>
+<p>首先我们先降低一下这个数据的要求，我们要在 1-3 之间进行选择，指定数据的个数和相加之和。在这个问题当中对于每一个数据来说我们都用两种选择：将这个数据放入求和列表当中或者不将其放入求和列表当中。因此我们可以画出如下的求解树（对于每一个数据都有选和不选两种情况，每一层是针对一个具体的数据）：</p>
 <figure class="diagram svg-figure" id="figure-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1273 540" role="img" aria-label="每一层选择一个数据的决策树：从 1 开始，对 2 和 3 分别选择或不选，得到八种最终选择结果" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-backtrace21" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -202,14 +202,14 @@
     <text x="935" y="460">[3]</text>
     <text x="1025" y="460">[空 一个也没选]</text>
   </g>
-</svg></figure><p>如上图所示，第一层表示对数据1进行选择，第二层表示对数据2进行选择，第三层表示对数据3进行选择。每一个节点都会有两个分支，因为对应着选择和不选择，因此我们构造的树是一个完全二叉树。</p>
+</svg></figure><p>如上图所示，第一层表示对数据 1 进行选择，第二层表示对数据 2 进行选择，第三层表示对数据 3 进行选择。每一个节点都会有两个分支，因为对应着选择和不选择，因此我们构造的树是一个完全二叉树。</p>
 <p>现在我们的问题是，我们在遍历的时候，在什么条件下应该停下来。</p>
 <ul>
 <li>第一种情况是当数据的和等于指定的值而且数据个数相等的肯定需要停下来，因为这个已经满足条件了，我们也不需要往里面继续加入数据了，因此我们在这样的节点的时候应该要停止递归。</li>
-<li>第二种情况是如果我们在遍历的时候，当前列表当中数据的个数加上后面所的数据的时候，数据个数还不足k的时候我们也需要听下来，因为继续遍历没有意义，即使把后面的数据全部放入列表也不符合条件了，因此没有继续遍历子树的必要了。</li>
-<li>第三种情况是，当我们选择的数据个数大于k的时候我们需要停止递归，因为我们只能选择k个数据。</li>
+<li>第二种情况是如果我们在遍历的时候，当前列表当中数据的个数加上后面所的数据的时候，数据个数还不足 k 的时候我们也需要听下来，因为继续遍历没有意义，即使把后面的数据全部放入列表也不符合条件了，因此没有继续遍历子树的必要了。</li>
+<li>第三种情况是，当我们选择的数据个数大于 k 的时候我们需要停止递归，因为我们只能选择 k 个数据。</li>
 <li>第四种情况是，当我们选择的数据的和已经大于指定的数据的时候也需要停止递归，因为再往列表当中加入数据的话和只会越来越大。</li>
-<li>当遍历完1-9的所有数据的时候应该停下来。</li>
+<li>当遍历完 1-9 的所有数据的时候应该停下来。</li>
 </ul>
 <p>根据上面的分析我们可以写出如下代码：</p>
 <h4 id="java-代码">java 代码</h4>
@@ -327,11 +327,11 @@
   <text x="242" y="80" font-size="26" fill="#1a1a1a">叶子结点</text>
 </svg></figure><p>首先我们来分析一下这个树是怎么生成的：</p>
 <blockquote>
-<p>首先从待选择的数据当中进行遍历选择形成一个分支，然后分支能够选择的数据就是从这个数据往后的数据，比如对于第一个分支来说它选择了数据1，而他后面的数据是<code>[2, 3]</code>，因此他的子分支只能够从<code>[2, 3]</code>当中选择数据。对于第二个分支来说，它选择了2，他后面的数据只有<code>[3]</code>了，因此他只能够从3当中选择数据。如此进行递归下去就得到了上面谈到的树。</p>
+<p>首先从待选择的数据当中进行遍历选择形成一个分支，然后分支能够选择的数据就是从这个数据往后的数据，比如对于第一个分支来说它选择了数据 1，而他后面的数据是 <code>[2, 3]</code>，因此他的子分支只能够从 <code>[2, 3]</code> 当中选择数据。对于第二个分支来说，它选择了 2，他后面的数据只有 <code>[3]</code> 了，因此他只能够从 3 当中选择数据。如此进行递归下去就得到了上面谈到的树。</p>
 </blockquote>
-<p>从第一层到第二层变化的时候，第一个分支表示所有包含1的组合，第二个分支表示所有包含2的组合，第三个表示所有包含3的分支。但是这种说法是不够准确的，准确的来说第一个分支也有包含2的组合，包含3的组合，第2个分支也有包含3的组合，更准确的来说是前<code>n</code>个分支有数据<code>n</code>的所有组合。因此上面的树结构和递归方式能够组合出所有的数据。</p>
+<p>从第一层到第二层变化的时候，第一个分支表示所有包含 1 的组合，第二个分支表示所有包含 2 的组合，第三个表示所有包含 3 的分支。但是这种说法是不够准确的，准确的来说第一个分支也有包含 2 的组合，包含 3 的组合，第 2 个分支也有包含 3 的组合，更准确的来说是前 <code>n</code> 个分支有数据 <code>n</code> 的所有组合。因此上面的树结构和递归方式能够组合出所有的数据。</p>
 <p>现在我们的任务就是需要用代码将上面的这颗树生成出来，具体代码如下：</p>
-<h4 id="c代码">C++代码</h4>
+<h4 id="c-代码">C++ 代码</h4>
 <div class="code-block" data-lang="cpp"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">Solution</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-kt">int</span><span class="tok-o">&gt;&gt;</span><span class="tok-w"> </span><span class="tok-n">ans</span><span class="tok-p">;</span>
 <span class="tok-w">    </span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-kt">int</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">path</span><span class="tok-p">;</span>
@@ -363,7 +363,7 @@
 <span class="tok-w">    </span><span class="tok-p">}</span>
 <span class="tok-p">};</span>
 </code></pre></div><h2 id="总结">总结</h2>
-<p>在本篇文章当中主要给大家介绍了组合问题III，主要用两种不同的方式去解决这个问题，第一个种解法更加容易理解一些，但是递归的深度更深，第二种方法虽然理解起来更加复杂，但是递归的深度是比第一种方法小的，空间复杂度更低。</p>
+<p>在本篇文章当中主要给大家介绍了组合问题 III，主要用两种不同的方式去解决这个问题，第一个种解法更加容易理解一些，但是递归的深度更深，第二种方法虽然理解起来更加复杂，但是递归的深度是比第一种方法小的，空间复杂度更低。</p>
 <hr />
 <p>以上就是本篇文章的所有内容了，我是<strong>LeHung</strong>，我们下期再见！！！更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：<strong>一无是处的研究僧</strong>，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>

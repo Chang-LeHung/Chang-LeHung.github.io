@@ -7,8 +7,8 @@
 <meta name="description" content="在本篇文章当中主要给大家介绍 cpython 虚拟机对于字节码的设计以及在调试过程当中一个比较重要的字段 co_lnotab 的设计原理！ python 字节码设计 一条 python 字节码主要有两部分组成，一部分是操作码，一部分是这个操作码的参数，在 cpython 当中只有部分字节码有参数，如">
 <meta property="og:title" content="深入理解 python 虚拟机：令人拍案叫绝的字节码设计">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -243,10 +243,10 @@ add.__code__.co_firstlineno<span class="tok-w"> </span><span class="tok-o">=</sp
 <li>[8, 1]，同理可以知道这块字节码对应源代码的行号是 8 。</li>
 </ul>
 <p>现在有一个问题是当两行代码之间相距的行数超过 一个字节的表示范围怎么办？在 python3.5 以后如果行数差距大于 127，那么就使用 (0, 行数) 对下一个组合进行表示，(0, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mn>1</mn></msub></mrow></math>), (0,$ x_2$) ... ，直到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002B;</mo><msub><mi>x</mi><mi>n</mi></msub></mrow></math> = 行数。</p>
-<p>在后面的程序当中我们会使用 compile 这个 python 内嵌函数。当你使用Python编写代码时，可以使用<code>compile()</code>函数将Python代码编译成字节代码对象。这个字节码对象可以被传递给Python的解释器或虚拟机，以执行代码。</p>
-<p><code>compile()</code>函数接受三个参数：</p>
+<p>在后面的程序当中我们会使用 compile 这个 python 内嵌函数。当你使用 Python 编写代码时，可以使用 <code>compile()</code> 函数将 Python 代码编译成字节代码对象。这个字节码对象可以被传递给 Python 的解释器或虚拟机，以执行代码。</p>
+<p><code>compile()</code> 函数接受三个参数：</p>
 <ul>
-<li><code>source</code>: 要编译的Python代码，可以是字符串，字节码或AST对象。</li>
+<li><code>source</code>: 要编译的 Python 代码，可以是字符串，字节码或 AST 对象。</li>
 <li><code>filename</code>: 代码来源的文件名（如果有），通常为字符串。</li>
 <li><code>mode</code>: 编译代码的模式。可以是 'exec'、'eval' 或 'single' 中的一个。'exec' 模式用于编译多行代码，'eval' 用于编译单个表达式，'single' 用于编译单行代码。</li>
 </ul>

@@ -7,8 +7,8 @@
 <meta name="description" content="由线程到线程池 线程在做什么？ 灵魂拷问：写了那么多代码，你能够用一句话简练描述线程在干啥吗？ 复制 public class Demo01 { public static void main ( String [] args ) { var thread = new Thread (() -&gt; {">
 <meta property="og:title" content="再谈线程池——深入剖析线程池的前世今生">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -76,7 +76,7 @@
 <span class="tok-w">    </span><span class="tok-n">thread</span><span class="tok-p">.</span><span class="tok-na">start</span><span class="tok-p">();</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>我们上面的这个用线程输出字符串的代码来进行说明。我们知道上面的Java代码启动了一个线程，然后执行<code>lambda</code>函数，在以前没有<code>lambda</code>表达式的时候我们可以使用匿名内部类实现，向下面这样。</p>
+</code></pre></div><p>我们上面的这个用线程输出字符串的代码来进行说明。我们知道上面的 Java 代码启动了一个线程，然后执行 <code>lambda</code> 函数，在以前没有 <code>lambda</code> 表达式的时候我们可以使用匿名内部类实现，向下面这样。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kd">class</span> <span class="tok-nc">Demo01</span><span class="tok-w"> </span><span class="tok-p">{</span>
 
 <span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kd">static</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">main</span><span class="tok-p">(</span><span class="tok-n">String</span><span class="tok-o">[]</span><span class="tok-w"> </span><span class="tok-n">args</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -89,18 +89,18 @@
 <span class="tok-w">    </span><span class="tok-n">thread</span><span class="tok-p">.</span><span class="tok-na">start</span><span class="tok-p">();</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>但是本质上Java编译器在编译的时候都认为传递给他的是一个对象，然后执行对象的<code>run</code>方法。刚刚我们使用的<code>Thread</code>的构造函数如下：</p>
+</code></pre></div><p>但是本质上 Java 编译器在编译的时候都认为传递给他的是一个对象，然后执行对象的 <code>run</code> 方法。刚刚我们使用的 <code>Thread</code> 的构造函数如下：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">    </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-nf">Thread</span><span class="tok-p">(</span><span class="tok-n">Runnable</span><span class="tok-w"> </span><span class="tok-n">target</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">(</span><span class="tok-kc">null</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">target</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s">"Thread-"</span><span class="tok-w"> </span><span class="tok-o">+</span><span class="tok-w"> </span><span class="tok-n">nextThreadNum</span><span class="tok-p">(),</span><span class="tok-w"> </span><span class="tok-mi">0</span><span class="tok-p">);</span>
 <span class="tok-w">    </span><span class="tok-p">}</span>
-</code></pre></div><p><code>Thread</code>在拿到这个对象的时候，当我们执行<code>Thread</code>的<code>start</code>方法的时候，会执行到一个<code>native</code>方法<code>start0</code>：</p>
+</code></pre></div><p><code>Thread</code> 在拿到这个对象的时候，当我们执行 <code>Thread</code> 的 <code>start</code> 方法的时候，会执行到一个 <code>native</code> 方法 <code>start0</code>：</p>
 <p><img src="/content/zh/images/cscore/images/concurrency/57.webp" alt="56" loading="lazy" /></p>
 <p><img src="/content/zh/images/cscore/images/concurrency/58.webp" alt="56" loading="lazy" /></p>
-<p>当JVM执行到这个方法的时候会调用操作系统给上层提供的API创建一个线程，然后这个线程会去解释执行我们之前给<code>Thread</code>对象传入的对象的<code>run</code>方法字节码，当<code>run</code>方法字节码执行完成之后，这个线程就会退出。</p>
-<p>看到这里我们仔细思考一下线程在做一件什么样的事情，JVM给我们创建一个线程好像执行完一个函数（<code>run</code>）的字节码之后就退出了，线程的生命周期就结束了。确实是这样的，JVM给我们提供的线程就是去完成一个函数，然后退出（记住这一点，这一点很重要，为你后面理解线程池的原理有很大的帮助）。事实上JVM在使用操作系统给他提供的线程的时候也是给这个线程传递一个函数地址，然后让这个线程执行完这个函数。只不过JVM给操作系统传递的函数，这个函数的功能就是去解释执行字节码，当解释执行字节码完成之后，这个函数也会退出（被系统回收）。</p>
+<p>当 JVM 执行到这个方法的时候会调用操作系统给上层提供的 API 创建一个线程，然后这个线程会去解释执行我们之前给 <code>Thread</code> 对象传入的对象的 <code>run</code> 方法字节码，当 <code>run</code> 方法字节码执行完成之后，这个线程就会退出。</p>
+<p>看到这里我们仔细思考一下线程在做一件什么样的事情，JVM 给我们创建一个线程好像执行完一个函数（<code>run</code>）的字节码之后就退出了，线程的生命周期就结束了。确实是这样的，JVM 给我们提供的线程就是去完成一个函数，然后退出（记住这一点，这一点很重要，为你后面理解线程池的原理有很大的帮助）。事实上 JVM 在使用操作系统给他提供的线程的时候也是给这个线程传递一个函数地址，然后让这个线程执行完这个函数。只不过 JVM 给操作系统传递的函数，这个函数的功能就是去解释执行字节码，当解释执行字节码完成之后，这个函数也会退出（被系统回收）。</p>
 <p>看到这里可以将线程的功能总结成一句话：执行一个函数，当这个函数执行完成之后，线程就会退出，然后被回收，当然这个函数可以调用其他的函数，可能你会觉得这句话非常简单，但是这句话会我们理解线程池的原理非常有帮助。</p>
 <h3 id="为什么需要线程池">为什么需要线程池</h3>
-<p>上面我们已经谈到了，当我们执行<code>start</code>的方法的时候，最终会走到<code>start0</code>方法，这是一个<code>native</code>方法，JVM在执行这个方法的时候会通过系统底层函数创建一个线程，然后去执行<code>run</code>方法，这里需要注意，创建线程是需要系统资源的，比如说内存，因为操作系统是系统资源的管理者，因此一般需要系统资源的方法都需要操作系统的参与，因此创建线程需要操作系统的帮忙，而一旦需要操作系统介入，执行代码的状态就需要从用户态到内核态转换（内核态能够执行许多用户态不能够执行的指令），当操作系统创建完线程之后有需要返回用户态，我们的代码将继续被执行，整个过程像下面这样。</p>
+<p>上面我们已经谈到了，当我们执行 <code>start</code> 的方法的时候，最终会走到 <code>start0</code> 方法，这是一个 <code>native</code> 方法，JVM 在执行这个方法的时候会通过系统底层函数创建一个线程，然后去执行 <code>run</code> 方法，这里需要注意，创建线程是需要系统资源的，比如说内存，因为操作系统是系统资源的管理者，因此一般需要系统资源的方法都需要操作系统的参与，因此创建线程需要操作系统的帮忙，而一旦需要操作系统介入，执行代码的状态就需要从用户态到内核态转换（内核态能够执行许多用户态不能够执行的指令），当操作系统创建完线程之后有需要返回用户态，我们的代码将继续被执行，整个过程像下面这样。</p>
 <figure class="diagram svg-figure" id="figure-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1004 353" role="img"
      aria-label="线程创建过程中用户态与内核态的往返：用户态把请求交给内核态，内核态创建线程并执行函数后返回用户态，两次跨越都要上下文切换"
      style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
@@ -205,7 +205,7 @@
 <li>线程就是执行一个函数。</li>
 <li>线程池当中的线程可以执行很多函数，但是不会退出。</li>
 </ul>
-<p>凭借你朴素的情感😂，你觉得如何实现上面两个要求。答案就是在一个函数当中进行<code>while</code>循环，然后不断的从任务队列当中获取任务函数，然后进行执行，直到要求停止线程池当中的线程的时候线程再进行退出，整个过程的代码大致如下所示：</p>
+<p>凭借你朴素的情感😂，你觉得如何实现上面两个要求。答案就是在一个函数当中进行 <code>while</code> 循环，然后不断的从任务队列当中获取任务函数，然后进行执行，直到要求停止线程池当中的线程的时候线程再进行退出，整个过程的代码大致如下所示：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">run</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-k">while</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-n">isStopped</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">      </span><span class="tok-k">try</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -227,7 +227,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-concurrency-17threadpoolimplementation/"><span>较新</span>自己动手写乞丐版线程池</a><a class="next" href="/posts/cscore-linux-03mkls/"><span>较旧</span>自己动手写ls命令——Java版</a>    </nav>
+<a class="prev" href="/posts/cscore-concurrency-17threadpoolimplementation/"><span>较新</span>自己动手写乞丐版线程池</a><a class="next" href="/posts/cscore-linux-03mkls/"><span>较旧</span>自己动手写 ls 命令——Java 版</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

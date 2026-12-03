@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Openmp Runtime 库函数汇总（上） · Chang-LeHung</title>
-<meta name="description" content="omp_in_parallel，如果当前线程正在并行域内部，则此函数返回true，否则返回false。 复制 #include &lt;stdio.h&gt; #include &lt;omp.h&gt; int main () { printf ( &#34;0&gt; Not In parallel region value = %">
+<meta name="description" content="omp_in_parallel，如果当前线程正在并行域内部，则此函数返回 true，否则返回 false。 复制 #include &lt;stdio.h&gt; #include &lt;omp.h&gt; int main () { printf ( &#34;0&gt; Not In parallel region value =">
 <meta property="og:title" content="Openmp Runtime 库函数汇总（上）">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -65,7 +65,7 @@
 
     <div class="prose">
       <ul>
-<li>omp_in_parallel，如果当前线程正在并行域内部，则此函数返回true，否则返回false。</li>
+<li>omp_in_parallel，如果当前线程正在并行域内部，则此函数返回 true，否则返回 false。</li>
 </ul>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;stdio.h&gt;</span>
 <span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;omp.h&gt;</span>
@@ -154,7 +154,7 @@ In<span class="tok-w"> </span>parallel<span class="tok-w"> </span>region:<span c
 In<span class="tok-w"> </span>parallel<span class="tok-w"> </span>region:<span class="tok-w"> </span>omp_get_thread_num<span class="tok-o">()</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">1</span>
 In<span class="tok-w"> </span>parallel<span class="tok-w"> </span>region:<span class="tok-w"> </span>omp_get_thread_num<span class="tok-o">()</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span>
 In<span class="tok-w"> </span>parallel<span class="tok-w"> </span>region:<span class="tok-w"> </span>omp_get_thread_num<span class="tok-o">()</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span>
-</code></pre></div><p>在上面的代码当中我们可以看到，在非并行域当中（第一个 printf） 函数的输出结果是 0，在并行域当中程序的输出结果范围是 [0. num_threads]，如果一个线程是 master 线程的话，那么它对应的线程组当中的返回值就是0。</p>
+</code></pre></div><p>在上面的代码当中我们可以看到，在非并行域当中（第一个 printf） 函数的输出结果是 0，在并行域当中程序的输出结果范围是 [0. num_threads]，如果一个线程是 master 线程的话，那么它对应的线程组当中的返回值就是 0。</p>
 <ul>
 <li>omp_get_team_size，这个函数的主要作用就是返回一个线程组当中的线程个数。这个函数接受一个参数，他的函数原型为 <code>int omp_get_team_size(int level);</code>，这个参数的 level 的含义就是并行域的嵌套层级，这个参数的范围是 [0, omp_get_level]，如果传入的参数不在这个范围，那么这个函数的返回值为 -1，如果你在一个并行域传入的 level 的参数是  omp_get_level ，那么这个函数的返回值和 omp_get_num_threads 的返回值相等。</li>
 </ul>
@@ -360,7 +360,7 @@ Inner<span class="tok-w"> </span><span class="tok-nv">tid</span><span class="tok
 <span class="tok-m">2</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span>
 <span class="tok-m">3</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span>
 <span class="tok-m">3</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span>
-</code></pre></div><p>我们现在将函数 omp_set_max_active_levels 的参数设置成 3，也就是说允许的最大的并行块的嵌套层数等于3，重新看一下程序的输出结果是什么（将 omp_set_max_active_levels(2) 改成 omp_set_max_active_levels(3)）之后，程序的输出结果如下所示：</p>
+</code></pre></div><p>我们现在将函数 omp_set_max_active_levels 的参数设置成 3，也就是说允许的最大的并行块的嵌套层数等于 3，重新看一下程序的输出结果是什么（将 omp_set_max_active_levels(2) 改成 omp_set_max_active_levels(3)）之后，程序的输出结果如下所示：</p>
 <div class="code-block" data-lang="shell"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-m">1</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">1</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">1</span>
 <span class="tok-m">1</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">1</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">1</span>
 <span class="tok-m">2</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">2</span>
@@ -375,7 +375,7 @@ Inner<span class="tok-w"> </span><span class="tok-nv">tid</span><span class="tok
 <span class="tok-m">3</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span>
 <span class="tok-m">3</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span>
 <span class="tok-m">3</span>&gt;<span class="tok-w"> </span><span class="tok-nv">omp_get_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span><span class="tok-w"> </span><span class="tok-nv">omp_get_active_level</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">3</span>
-</code></pre></div><p>可以看到 3&gt; 的输出次数等于8，这个次数就表明外部 4 个线程都在第三个并行块产生了两个线程，这就是启动嵌套并行块的效果，这就是设置函数 omp_set_max_active_levels 的效果。</p>
+</code></pre></div><p>可以看到 3&gt; 的输出次数等于 8，这个次数就表明外部 4 个线程都在第三个并行块产生了两个线程，这就是启动嵌套并行块的效果，这就是设置函数 omp_set_max_active_levels 的效果。</p>
 <ul>
 <li>omp_get_nested，这个函数的作用就是返回是否启动了并行嵌套，在 C 语言当中如果启动了那么就是返回 1，否则就是返回 0。</li>
 </ul>

@@ -7,8 +7,8 @@
 <meta name="description" content="孤儿进程 在本篇文章当中主要给大家介绍一下有关孤儿进程和终端之间的关系。 首先我们的需要知道什么是孤儿进程，简单的来说就是当一个程序还在执行，但是他的父进程已经退出了，这种进程叫做孤儿进程，因为父进程死亡了，因此被叫做孤儿进程。孤儿进程会被进程号等于 1 的 init 进程收养，也就是说他的新的父进">
 <meta property="og:title" content="孤儿进程与终端的关系">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -157,7 +157,7 @@
 </code></pre></div><p>pid = 0 表示这个信号是内核发送的，发送的信号为 1 ，对应的信号名字为 SIGHUP，因此这验证了我们在上面所谈到的内容。</p>
 <p><img src="/content/zh/images/cscore/vedio/jobcontrol3.gif" alt="jobcontrol3" loading="lazy" /></p>
 <h2 id="孤儿进程组和终端的读和写">孤儿进程组和终端的读和写</h2>
-<p>在前面的文章当中我们已经谈到了，当后台进程试图从控制终端中调用 read()时将会收到 SIGTTIN 信号，当后台进程试图向设置了 TOSTOP 标记的控制终端调用 write()时会收到 SIGTTOU 信号。但向一个孤儿进程组发送这些信号毫无意义，因为一旦被停止之后，它将再也无法恢复了。基于此，在进行 read()和 write()调用时内核会返回 EIO 的错误，而不是发送 SIGTTIN 或 SIGTTOU 信号。基于类似的原因，如果 SIGTSTP、SIGTTIN 以及 SIGTTOU 信号的分送会导致停止孤儿进程组中的成员，那么这个信号会被毫无征兆地丢弃。这种行为不会因为信号发送方式（如信号可能是由内核产生的或由显式地调用 kill()而发送）的改变而改变。</p>
+<p>在前面的文章当中我们已经谈到了，当后台进程试图从控制终端中调用 read() 时将会收到 SIGTTIN 信号，当后台进程试图向设置了 TOSTOP 标记的控制终端调用 write() 时会收到 SIGTTOU 信号。但向一个孤儿进程组发送这些信号毫无意义，因为一旦被停止之后，它将再也无法恢复了。基于此，在进行 read() 和 write() 调用时内核会返回 EIO 的错误，而不是发送 SIGTTIN 或 SIGTTOU 信号。基于类似的原因，如果 SIGTSTP、SIGTTIN 以及 SIGTTOU 信号的分送会导致停止孤儿进程组中的成员，那么这个信号会被毫无征兆地丢弃。这种行为不会因为信号发送方式（如信号可能是由内核产生的或由显式地调用 kill() 而发送）的改变而改变。</p>
 <h2 id="总结">总结</h2>
 <p>在本篇文章当中主要给大家介绍了关于孤儿进程和孤儿进程组的相关知识，总体来说比之前的两篇文章相对简单一点。</p>
 <hr />

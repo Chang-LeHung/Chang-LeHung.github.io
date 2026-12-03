@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>自己动手写线程池——向JDK线程池进发 · Chang-LeHung</title>
-<meta name="description" content="前言 在前面的文章 自己动手写乞丐版线程池 中，我们写了一个非常简单的线程池实现，这个只是一个非常简单的实现，在本篇文章当中我们将要实现一个和JDK内部实现的线程池非常相似的线程池。 JDK线程池一瞥 我们首先看一个JDK给我们提供的线程池 ThreadPoolExecutor 的构造函数的参数： ">
-<meta property="og:title" content="自己动手写线程池——向JDK线程池进发">
+<title>自己动手写线程池——向 JDK 线程池进发 · Chang-LeHung</title>
+<meta name="description" content="前言 在前面的文章 自己动手写乞丐版线程池 中，我们写了一个非常简单的线程池实现，这个只是一个非常简单的实现，在本篇文章当中我们将要实现一个和 JDK 内部实现的线程池非常相似的线程池。 JDK 线程池一瞥 我们首先看一个 JDK 给我们提供的线程池 ThreadPoolExecutor 的构造函数">
+<meta property="og:title" content="自己动手写线程池——向 JDK 线程池进发">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -57,7 +57,7 @@
 <article class="post">
   <div class="post-main">
     <header class="post-head">
-      <h1>自己动手写线程池——向JDK线程池进发</h1>
+      <h1>自己动手写线程池——向 JDK 线程池进发</h1>
       <p class="post-meta">
         <time datetime="2022-10-21">2022-10-21</time>
         <span class="sep">·</span>5 分钟        <span class="sep">·</span><a class="taglink" href="/tags/并发编程/">并发编程</a>      </p>
@@ -65,9 +65,9 @@
 
     <div class="prose">
       <h2 id="前言">前言</h2>
-<p>在前面的文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247487063&amp;idx=1&amp;sn=89f3025d3b23e399ced13e6991e8afb2&amp;chksm=cf0c925ef87b1b480165986028d0605672d6047b9fd4111831a70f2b9b5dc5e6e01902e60efb&amp;token=624247549&amp;lang=zh_CN#rd">自己动手写乞丐版线程池</a>中，我们写了一个非常简单的线程池实现，这个只是一个非常简单的实现，在本篇文章当中我们将要实现一个和JDK内部实现的线程池非常相似的线程池。</p>
-<h2 id="jdk线程池一瞥">JDK线程池一瞥</h2>
-<p>我们首先看一个JDK给我们提供的线程池<code>ThreadPoolExecutor</code>的构造函数的参数：</p>
+<p>在前面的文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247487063&amp;idx=1&amp;sn=89f3025d3b23e399ced13e6991e8afb2&amp;chksm=cf0c925ef87b1b480165986028d0605672d6047b9fd4111831a70f2b9b5dc5e6e01902e60efb&amp;token=624247549&amp;lang=zh_CN#rd">自己动手写乞丐版线程池</a>中，我们写了一个非常简单的线程池实现，这个只是一个非常简单的实现，在本篇文章当中我们将要实现一个和 JDK 内部实现的线程池非常相似的线程池。</p>
+<h2 id="jdk-线程池一瞥">JDK 线程池一瞥</h2>
+<p>我们首先看一个 JDK 给我们提供的线程池 <code>ThreadPoolExecutor</code> 的构造函数的参数：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-nf">ThreadPoolExecutor</span><span class="tok-p">(</span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-n">corePoolSize</span><span class="tok-p">,</span>
 <span class="tok-w">                              </span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-n">maximumPoolSize</span><span class="tok-p">,</span>
 <span class="tok-w">                              </span><span class="tok-kt">long</span><span class="tok-w"> </span><span class="tok-n">keepAliveTime</span><span class="tok-p">,</span>
@@ -77,12 +77,12 @@
 <span class="tok-w">                              </span><span class="tok-n">RejectedExecutionHandler</span><span class="tok-w"> </span><span class="tok-n">handler</span><span class="tok-p">)</span><span class="tok-w"> </span>
 </code></pre></div><p>参数解释：</p>
 <ul>
-<li>corePoolSize：这个参数你可以理解为线程池当中至少需要 corePoolSize 个线程，初始时线程池当中线程的个数为0，当线程池当中线程的个数小于 corePoolSize 每次提交一个任务都会创建一个线程，并且先执行这个提交的任务，然后再去任务队列里面去获取新的任务，然后再执行。</li>
+<li>corePoolSize：这个参数你可以理解为线程池当中至少需要 corePoolSize 个线程，初始时线程池当中线程的个数为 0，当线程池当中线程的个数小于 corePoolSize 每次提交一个任务都会创建一个线程，并且先执行这个提交的任务，然后再去任务队列里面去获取新的任务，然后再执行。</li>
 <li>maximumPoolSize：这个参数指的是线程池当中能够允许的最大的线程的数目，当任务队列满了之后如果这个时候有新的任务想要加入队列当中，当发现队列满了之后就创建新的线程去执行任务，但是需要满足最大的线程的个数不能够超过 maximumPoolSize 。</li>
 <li>keepAliveTime 和 unit：这个主要是用于时间的表示，当队列当中多长时间没有数据的时候线程自己退出，前面谈到了线程池当中任务过多的时候会超过 corePoolSize ，当线程池闲下来的时候这些多余的线程就可以退出了。</li>
 <li>workQueue：这个就是用于保存任务的阻塞队列。</li>
 <li>threadFactory：这个参数倒不是很重要，线程工厂。</li>
-<li>handler：这个表示拒绝策略，JDK给我们提供了四种策略：
+<li>handler：这个表示拒绝策略，JDK 给我们提供了四种策略：
 <ul>
 <li>AbortPolicy：抛出异常。</li>
 <li>DiscardPolicy：放弃这个任务。</li>
@@ -158,7 +158,7 @@
 </svg></figure><h2 id="自己动手实现线程池">自己动手实现线程池</h2>
 <p>根据前面的参数分析我们自己实现的线程池需要实现一下功能：</p>
 <ul>
-<li>能够提交Runnable的任务和Callable的任务。</li>
+<li>能够提交 Runnable 的任务和 Callable 的任务。</li>
 <li>线程池能够自己实现动态的扩容和所容，动态调整线程池当中线程的数目，当任务多的时候能够增加线程的数目，当任务少的时候多出来的线程能够自动退出。</li>
 <li>有自己的拒绝策略，当任务队列满了，线程数也达到最大的时候，需要拒绝提交的任务。</li>
 </ul>
@@ -181,13 +181,13 @@
 <p>ct：表示当前线程池当中线程的个数。</p>
 </li>
 <li>
-<p>corePoolSize：线程池当中核心线程的个数，意义和上面谈到的JDK的线程池意义一致。</p>
+<p>corePoolSize：线程池当中核心线程的个数，意义和上面谈到的 JDK 的线程池意义一致。</p>
 </li>
 <li>
-<p>maximumPoolSize：线程池当中最大的线程个数，意义和上面谈到的JDK的线程池意义一致。</p>
+<p>maximumPoolSize：线程池当中最大的线程个数，意义和上面谈到的 JDK 的线程池意义一致。</p>
 </li>
 <li>
-<p>keepAliveTime 和 unit：和JDK线程池的参数意义一致。</p>
+<p>keepAliveTime 和 unit：和 JDK 线程池的参数意义一致。</p>
 </li>
 <li>
 <p>taskQueue：任务队列，用不保存提交的任务。</p>
@@ -208,7 +208,7 @@
 <li>isStopped：线程池是否被关闭了。</li>
 <li>useTimed：主要是用于表示是否使用上面的 keepAliveTime 和 unit，如果使用就是在一定的时间内，如果没有从任务队列当中获取到任务，线程就从线程池退出，但是需要保证线程池当中最小的线程个数不小于 corePoolSize 。</li>
 </ul>
-<h3 id="实现runnable">实现Runnable</h3>
+<h3 id="实现-runnable">实现 Runnable</h3>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">  </span><span class="tok-c1">// 下面这个方法是向线程池提交任务</span>
 <span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">execute</span><span class="tok-p">(</span><span class="tok-n">Runnable</span><span class="tok-w"> </span><span class="tok-n">runnable</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-kd">throws</span><span class="tok-w"> </span><span class="tok-n">InterruptedException</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">checkPoolState</span><span class="tok-p">();</span>
@@ -224,7 +224,7 @@
 <span class="tok-w">  </span><span class="tok-p">}</span>
 </code></pre></div><p>在上面的代码当中：</p>
 <ul>
-<li>checkPoolState函数是检查线程池的状态，当线程池被停下来之后就不能够在提交任务：</li>
+<li>checkPoolState 函数是检查线程池的状态，当线程池被停下来之后就不能够在提交任务：</li>
 </ul>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">  </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">checkPoolState</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">isStopped</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -233,7 +233,7 @@
 <span class="tok-w">    </span><span class="tok-p">}</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 </code></pre></div><ul>
-<li>addWorker函数是往线程池当中提交任务并且产生一个线程，并且这个线程执行的第一个任务就是传递的参数。max表示线程的最大数目，max == true 的时候表示使用 maximumPoolSize 否则使用 corePoolSize，当返回值等于 true 的时候表示执行成功，否则表示执行失败。</li>
+<li>addWorker 函数是往线程池当中提交任务并且产生一个线程，并且这个线程执行的第一个任务就是传递的参数。max 表示线程的最大数目，max == true 的时候表示使用 maximumPoolSize 否则使用 corePoolSize，当返回值等于 true 的时候表示执行成功，否则表示执行失败。</li>
 </ul>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">  </span><span class="tok-cm">/**</span>
 <span class="tok-cm">   *</span>
@@ -253,8 +253,8 @@
 <span class="tok-w">    </span><span class="tok-n">thread</span><span class="tok-p">.</span><span class="tok-na">start</span><span class="tok-p">();</span>
 <span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
-</code></pre></div><h3 id="实现callable">实现Callable</h3>
-<p>这个函数其实比较简单，只需要将传入的Callable对象封装成一个FutureTask对象即可，因为FutureTask实现了Callable和Runnable两个接口，然后将这个结果返回即可，得到这个对象，再调用对象的 get 方法就能够得到结果。</p>
+</code></pre></div><h3 id="实现-callable">实现 Callable</h3>
+<p>这个函数其实比较简单，只需要将传入的 Callable 对象封装成一个 FutureTask 对象即可，因为 FutureTask 实现了 Callable 和 Runnable 两个接口，然后将这个结果返回即可，得到这个对象，再调用对象的 get 方法就能够得到结果。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-o">&lt;</span><span class="tok-n">V</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">RunnableFuture</span><span class="tok-o">&lt;</span><span class="tok-n">V</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-nf">submit</span><span class="tok-p">(</span><span class="tok-n">Callable</span><span class="tok-o">&lt;</span><span class="tok-n">V</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">task</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-kd">throws</span><span class="tok-w"> </span><span class="tok-n">InterruptedException</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">checkPoolState</span><span class="tok-p">();</span>
 <span class="tok-w">    </span><span class="tok-n">FutureTask</span><span class="tok-o">&lt;</span><span class="tok-n">V</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">futureTask</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">FutureTask</span><span class="tok-o">&lt;&gt;</span><span class="tok-p">(</span><span class="tok-n">task</span><span class="tok-p">);</span>
@@ -348,7 +348,7 @@
 <span class="tok-w">      </span><span class="tok-p">}</span>
 <span class="tok-w">    </span><span class="tok-p">}</span>
 </code></pre></div><p>我们现在来仔细分析一下，线程退出线程池的时候是如何保证线程池当中总的线程数是不小于 corePoolSize 的！首先整体的框架是使用 CAS 进行实现，具体代码为 do ... while 操作，然后在 while 操作里面使用 CAS 进行测试替换，如果没有成功再次获取 ，当线程池当中核心线程的数目小于等于 corePoolSize 的时候也需要退出循环，因为线程池当中线程的个数不能小于 corePoolSize 。因此使用 break 跳出循环的线程是不会退出线程池的。</p>
-<h3 id="线程池实现的bug">线程池实现的BUG</h3>
+<h3 id="线程池实现的-bug">线程池实现的 BUG</h3>
 <p>在我们自己实现的线程池当中当线程退出的时候，workers 当中还保存这指向这个线程的对象，但是当线程退出的时候我们还没有在 workers 当中删除这个对象，因此这个线程对象不会被垃圾回收器收集掉，但是我们这个只是一个线程池实现的例子而已，并不用于生产环境，只是为了帮助大家理解线程池的原理。</p>
 <h3 id="完整代码">完整代码</h3>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">package</span><span class="tok-w"> </span><span class="tok-nn">cscore.concurrent.java.threadpoolv2</span><span class="tok-p">;</span>
@@ -608,7 +608,7 @@
 <span class="tok-n">Number</span><span class="tok-w"> </span><span class="tok-n">Threads</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">2</span>
 </code></pre></div><p>从上面的代码可以看出我们实现了正确的任务实现结果，同时线程池当中的核心线程数从 2 变到了 5 ，当线程池当中任务队列全部别执行完成之后，线程的数目重新降下来了，这确实是我们想要达到的结果。</p>
 <h2 id="总结">总结</h2>
-<p>在本篇文章当中主要给大家介绍了如何实现一个类似于JDK中的线程池，里面有非常多的实现细节，大家可以仔细捋一下其中的流程，对线程池的理解将会非常有帮助。</p>
+<p>在本篇文章当中主要给大家介绍了如何实现一个类似于 JDK 中的线程池，里面有非常多的实现细节，大家可以仔细捋一下其中的流程，对线程池的理解将会非常有帮助。</p>
 <hr />
 <p>以上就是本篇文章的所有内容了，我是<strong>LeHung</strong>，我们下期再见！！！更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：<strong>一无是处的研究僧</strong>，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>
@@ -617,7 +617,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-linux-04exitstatus/"><span>较新</span>程序退出状态码</a><a class="next" href="/posts/cscore-linux-03segprincinple/"><span>较旧</span>深入剖析Sgementation fault原理</a>    </nav>
+<a class="prev" href="/posts/cscore-linux-04exitstatus/"><span>较新</span>程序退出状态码</a><a class="next" href="/posts/cscore-linux-03segprincinple/"><span>较旧</span>深入剖析 Sgementation fault 原理</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>
@@ -645,15 +645,15 @@
     <p class="toc-title">目录</p>
     <ol>
       <li class="toc-l2"><a href="#前言">前言</a></li>
-      <li class="toc-l2"><a href="#jdk线程池一瞥">JDK线程池一瞥</a></li>
+      <li class="toc-l2"><a href="#jdk-线程池一瞥">JDK 线程池一瞥</a></li>
       <li class="toc-l2"><a href="#自己动手实现线程池">自己动手实现线程池</a></li>
       <li class="toc-l3"><a href="#线程池参数介绍">线程池参数介绍</a></li>
-      <li class="toc-l3"><a href="#实现runnable">实现Runnable</a></li>
-      <li class="toc-l3"><a href="#实现callable">实现Callable</a></li>
+      <li class="toc-l3"><a href="#实现-runnable">实现 Runnable</a></li>
+      <li class="toc-l3"><a href="#实现-callable">实现 Callable</a></li>
       <li class="toc-l3"><a href="#拒绝策略的实现">拒绝策略的实现</a></li>
       <li class="toc-l3"><a href="#线程池关闭实现">线程池关闭实现</a></li>
       <li class="toc-l3"><a href="#工作线程的工作实现">工作线程的工作实现</a></li>
-      <li class="toc-l3"><a href="#线程池实现的bug">线程池实现的BUG</a></li>
+      <li class="toc-l3"><a href="#线程池实现的-bug">线程池实现的 BUG</a></li>
       <li class="toc-l3"><a href="#完整代码">完整代码</a></li>
       <li class="toc-l3"><a href="#线程池测试">线程池测试</a></li>
       <li class="toc-l2"><a href="#总结">总结</a></li>

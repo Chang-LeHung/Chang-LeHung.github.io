@@ -7,8 +7,8 @@
 <meta name="description" content="在本篇文章当中主要给大家介绍一下 .py 文件在被编译之后对应的 pyc 文件结构，pyc 文件当中的一个核心内容就是 python 字节码。 pyc 文件 pyc 文件是 Python 在解释执行源代码时生成的一种字节码文件，它包含了源代码的编译结果和相关的元数据信息，以便于 Python 可以更">
 <meta property="og:title" content="深入理解 python 虚拟机：pyc 文件结构">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -178,7 +178,7 @@ demo.cpython-310.pyc<span class="tok-w">  </span>hello.cpython-310.pyc
     <text x="105" y="121">Number</text>
     <text x="206" y="120" font-size="16.5">&quot;\r\n&quot;</text>
   </g>
-</svg></figure><p>第一部分 魔术是由一个 2 字节的整数和另外两个字符回车换行组成的， &quot;\r\n&quot; 也占用两个字节，一共是四个字节。这个两个字节的整数在不同的 python 版本还不一样，比如说在 python3.5 当中这个值为 3351 等值，在 python3.9 当中这个值为 3420，3421，3422，3423，3424等值（在 python 3.9 的小版本）。</p>
+</svg></figure><p>第一部分 魔术是由一个 2 字节的整数和另外两个字符回车换行组成的， &quot;\r\n&quot; 也占用两个字节，一共是四个字节。这个两个字节的整数在不同的 python 版本还不一样，比如说在 python3.5 当中这个值为 3351 等值，在 python3.9 当中这个值为 3420，3421，3422，3423，3424 等值（在 python 3.9 的小版本）。</p>
 <p>第二部分 Bit Field 这个字段的主要作用是为了将来能够实现复现编译结果，但是在 python3.9a2 时，这个字段的值还全部是 0 。详细内容可以参考 <a href="https://peps.python.org/pep-0552/">PEP552-Deterministic pycs</a> 。这个字段在 python2 和 python3 早期版本并没有（python3.5 还没有），在 python3 的后期版本这个字段才出现的。</p>
 <p>第三部分 就是整个 py  源文件的大小了。</p>
 <p>第四部分 也是整个 pyc 文件当中最重要的一个部分，最后一个部分就是一个 CodeObject 对象序列化之后的数据，我们稍后再来仔细分析一下这个对象相关的数据。</p>
@@ -394,7 +394,7 @@ code
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cpython-pvm-02codeobject/"><span>较新</span>深入理解 python 虚拟机：字节码灵魂——Code object</a><a class="next" href="/posts/cpython-obsy-07super/"><span>较旧</span>深入理解Python虚拟机：super的超级魔法</a>    </nav>
+<a class="prev" href="/posts/cpython-pvm-02codeobject/"><span>较新</span>深入理解 python 虚拟机：字节码灵魂——Code object</a><a class="next" href="/posts/cpython-obsy-07super/"><span>较旧</span>深入理解 Python 虚拟机：super 的超级魔法</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

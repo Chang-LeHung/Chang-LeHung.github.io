@@ -7,8 +7,8 @@
 <meta name="description" content="前言 前段时间在各种社交平台“雪糕刺客”这个词比较火，简单的来说就是雪糕的价格非常高！其实在并发程序当中也有一个刺客，如果在写并发程序的时候不注意不小心，这个刺客很可能会拖累我们的并发程序，让我们并发程序执行的效率变低，让并发程序付出很大的代价，这和“雪糕刺客”当中的“刺客”的含义是一致的。这个并发">
 <meta property="og:title" content="并发刺客（False Sharing）——并发程序的隐藏杀手">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -68,9 +68,9 @@
 <p>前段时间在各种社交平台“雪糕刺客”这个词比较火，简单的来说就是雪糕的价格非常高！其实在并发程序当中也有一个刺客，如果在写并发程序的时候不注意不小心，这个刺客很可能会拖累我们的并发程序，让我们并发程序执行的效率变低，让并发程序付出很大的代价，这和“雪糕刺客”当中的“刺客”的含义是一致的。这个并发程序当中的刺客就是——假共享（False Sharing）。</p>
 <h2 id="假共享false-sharing">假共享（False Sharing）</h2>
 <h3 id="缓存行">缓存行</h3>
-<p>当CPU从更慢级别的缓存读取数据的时候（三级Cache会从内存当中读取数据，二级缓存会从三级缓存当中读取数据，一级缓存会从二级缓存当中读取数据，缓存级别越低执行速度越快），CPU并不是一个字节一个字节的读取的，而是一次会读取一块数据，然后将这个数据缓存到CPU当中，而这一块数据就叫做<strong>缓存行</strong>。有一种缓存行的大小就是64字节，那么我们为什么会做这种优化呢？这是因为<strong>局部性原理</strong>，所谓局部性原理简单说来就是，当时使用一个数据的时候，它附近的数据在未来的一段时间你也很可能用到，比如说我们遍历数组，我们通常从前往后进行遍历，比如我们数组当中的数据大小是8个字节，如果我们的缓存行是64个字节的话，那么一个缓存行就可以缓存8个数据，那么我们在遍历第一个数据的时候将这8个数据加载进入缓存行，那么我们在遍历未来7个数据的时候都不需要再从内存当中拿数据，直接从缓存当中拿就行，这就可以节约程序执行的时间。</p>
+<p>当 CPU 从更慢级别的缓存读取数据的时候（三级 Cache 会从内存当中读取数据，二级缓存会从三级缓存当中读取数据，一级缓存会从二级缓存当中读取数据，缓存级别越低执行速度越快），CPU 并不是一个字节一个字节的读取的，而是一次会读取一块数据，然后将这个数据缓存到 CPU 当中，而这一块数据就叫做<strong>缓存行</strong>。有一种缓存行的大小就是 64 字节，那么我们为什么会做这种优化呢？这是因为<strong>局部性原理</strong>，所谓局部性原理简单说来就是，当时使用一个数据的时候，它附近的数据在未来的一段时间你也很可能用到，比如说我们遍历数组，我们通常从前往后进行遍历，比如我们数组当中的数据大小是 8 个字节，如果我们的缓存行是 64 个字节的话，那么一个缓存行就可以缓存 8 个数据，那么我们在遍历第一个数据的时候将这 8 个数据加载进入缓存行，那么我们在遍历未来 7 个数据的时候都不需要再从内存当中拿数据，直接从缓存当中拿就行，这就可以节约程序执行的时间。</p>
 <h3 id="假共享">假共享</h3>
-<p>当两个线程在CPU上两个不同的核心上执行代码的时候，如果这两个线程使用了同一个缓存行C，而且对这个缓存行当中两个不同的变量进行写操作，比如线程A对变量a进行写操作，线程B对变量b进行写操作。而由于缓存一致性（Cache coherence）协议的存在，如果其中A线程对缓存行C中变量a进行了写操作的话，为了保证各个CPU核心的数据一致（也就是说两个CPU核心看到了a的值是一样的，因为a的值已经发生变化了，需要让另外的CPU核心知道，不然另外的CPU核心使用的就是旧的值，那么程序结果就不对了），其他核心的这个缓存行就会失效，如果他还想使用这个缓存行的话就需要重新三级Cache加载，如果数据不存在三级Cache当中的话，就会从内存当中加载，而这个重新加载的过程就会很拖累程序的执行效率，而事实上线程A写的是变量a，线程B写的是变量b，他们并没有真正的有共享的数据，只是他们需要的数据在同一个缓存行当中，因此称这种现象叫做<strong>假共享（False Sharing）</strong>。</p>
+<p>当两个线程在 CPU 上两个不同的核心上执行代码的时候，如果这两个线程使用了同一个缓存行 C，而且对这个缓存行当中两个不同的变量进行写操作，比如线程 A 对变量 a 进行写操作，线程 B 对变量 b 进行写操作。而由于缓存一致性（Cache coherence）协议的存在，如果其中 A 线程对缓存行 C 中变量 a 进行了写操作的话，为了保证各个 CPU 核心的数据一致（也就是说两个 CPU 核心看到了 a 的值是一样的，因为 a 的值已经发生变化了，需要让另外的 CPU 核心知道，不然另外的 CPU 核心使用的就是旧的值，那么程序结果就不对了），其他核心的这个缓存行就会失效，如果他还想使用这个缓存行的话就需要重新三级 Cache 加载，如果数据不存在三级 Cache 当中的话，就会从内存当中加载，而这个重新加载的过程就会很拖累程序的执行效率，而事实上线程 A 写的是变量 a，线程 B 写的是变量 b，他们并没有真正的有共享的数据，只是他们需要的数据在同一个缓存行当中，因此称这种现象叫做<strong>假共享（False Sharing）</strong>。</p>
 <figure class="diagram svg-figure" id="figure-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 1022" role="img"
      aria-label="CPU 缓存层级：两个核心各有自己的指令与数据一级缓存，共用一个二级缓存，再往下是三级 cache 和内存 RAM"
      style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
@@ -145,17 +145,17 @@
 
     <path d="M600 769 V866" marker-end="url(#arrow-35)"/>
   </g>
-</svg></figure><p>上面我们谈到了，当缓存行失效的时候会从三级Cache或者内存当中加载，而多个不同的CPU核心是共享三级Cache的（上图当中已经显示出来了），其中一个CPU核心更新了数据，会把数据刷新到三级Cache或者内存当中，因此这个时候其他的CPU核心去加载数据的时候就是新值了。</p>
-<p>上面谈到的关于CPU的缓存一致性（Cache coherence）的内容还是比较少的，如果你想深入了解缓存一致性（Cache coherence）和缓存一致性协议可以仔细去看<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247486127&amp;idx=1&amp;sn=29d6079f6f26bd82633ec611feb3da85&amp;chksm=cf0c96a6f87b1fb006e2f108879a0066aeb14e4bf5a4a9e2a83057a084dd2dfa2c257a813399&amp;token=302443384&amp;lang=zh_CN#rd">这篇文章</a>。</p>
+</svg></figure><p>上面我们谈到了，当缓存行失效的时候会从三级 Cache 或者内存当中加载，而多个不同的 CPU 核心是共享三级 Cache 的（上图当中已经显示出来了），其中一个 CPU 核心更新了数据，会把数据刷新到三级 Cache 或者内存当中，因此这个时候其他的 CPU 核心去加载数据的时候就是新值了。</p>
+<p>上面谈到的关于 CPU 的缓存一致性（Cache coherence）的内容还是比较少的，如果你想深入了解缓存一致性（Cache coherence）和缓存一致性协议可以仔细去看<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247486127&amp;idx=1&amp;sn=29d6079f6f26bd82633ec611feb3da85&amp;chksm=cf0c96a6f87b1fb006e2f108879a0066aeb14e4bf5a4a9e2a83057a084dd2dfa2c257a813399&amp;token=302443384&amp;lang=zh_CN#rd">这篇文章</a>。</p>
 <p>我们再来举一个更加具体的例子：</p>
-<p>假设在内存当中，变量a和变量b都占四个字节，而且他们的内存地址是连续且相邻的，现在有两个线程A和B，线程A要不断的对变量a进行+1操作，线程B需要不断的对变量进行+1操作，现在这个两个数据所在的缓存行已经被缓存到三级缓存了。</p>
+<p>假设在内存当中，变量 a 和变量 b 都占四个字节，而且他们的内存地址是连续且相邻的，现在有两个线程 A 和 B，线程 A 要不断的对变量 a 进行+1 操作，线程 B 需要不断的对变量进行+1 操作，现在这个两个数据所在的缓存行已经被缓存到三级缓存了。</p>
 <ul>
-<li>线程A从三级缓存当中将数据加载到二级缓存和一级缓存然后在CPU- Core0当中执行代码，线程B从三级缓存将数据加载到二级缓存和一级缓存然后在CPU- Core1当中执行代码。</li>
-<li>线程A不断的执行a += 1，因为线程B缓存的缓存行当中包含数据a，线程A在修改a的值之后，就会在总线上发送消息，让其他处理器当中含有变量a的缓存行失效，在处理器将缓存行失效之后，就会在总线上发送消息，表示缓存行已经失效，线程A所在的CPU- Core0收到消息之后将更新后的数据刷新到三级Cache。</li>
-<li>这个时候线程B所在的CPU-Core1当中含有a的缓存行已经失效，因为变量b和变量a在同一个缓存行，现在线程B想对变量b进行加一操作，但是在一级和二级缓存当中已经没有了，它需要三级缓存当中加载这个缓存行，如果三级缓存当中没有就需要去内存当中加载。</li>
-<li>仔细分析上面的过程你就会发现线程B并没有对变量a有什么操作，但是它需要的缓存行就失效了，虽然和线程B共享需要同一个内容的缓存行，但是他们之间并没有真正共享数据，所以这种现象叫做假共享。</li>
+<li>线程 A 从三级缓存当中将数据加载到二级缓存和一级缓存然后在 CPU- Core0 当中执行代码，线程 B 从三级缓存将数据加载到二级缓存和一级缓存然后在 CPU- Core1 当中执行代码。</li>
+<li>线程 A 不断的执行 a += 1，因为线程 B 缓存的缓存行当中包含数据 a，线程 A 在修改 a 的值之后，就会在总线上发送消息，让其他处理器当中含有变量 a 的缓存行失效，在处理器将缓存行失效之后，就会在总线上发送消息，表示缓存行已经失效，线程 A 所在的 CPU- Core0 收到消息之后将更新后的数据刷新到三级 Cache。</li>
+<li>这个时候线程 B 所在的 CPU-Core1 当中含有 a 的缓存行已经失效，因为变量 b 和变量 a 在同一个缓存行，现在线程 B 想对变量 b 进行加一操作，但是在一级和二级缓存当中已经没有了，它需要三级缓存当中加载这个缓存行，如果三级缓存当中没有就需要去内存当中加载。</li>
+<li>仔细分析上面的过程你就会发现线程 B 并没有对变量 a 有什么操作，但是它需要的缓存行就失效了，虽然和线程 B 共享需要同一个内容的缓存行，但是他们之间并没有真正共享数据，所以这种现象叫做假共享。</li>
 </ul>
-<h2 id="java代码复现假共享">Java代码复现假共享</h2>
+<h2 id="java-代码复现假共享">Java 代码复现假共享</h2>
 <h3 id="复现假共享">复现假共享</h3>
 <p>下面是两个线程不断对两个变量执行++操作的代码：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">class</span> <span class="tok-nc">Data</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -188,9 +188,9 @@
 <span class="tok-w">    </span><span class="tok-n">System</span><span class="tok-p">.</span><span class="tok-na">out</span><span class="tok-p">.</span><span class="tok-na">println</span><span class="tok-p">(</span><span class="tok-n">data</span><span class="tok-p">.</span><span class="tok-na">b</span><span class="tok-p">);</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>上面的代码比较简单，这里就不进行说明了，上面的代码在我的笔记本上的执行时间大约是<strong>17秒</strong>。</p>
-<p>上面的代码变量a和变量b在内存当中的位置是相邻的，他们在被CPU加载之后会在同一个缓存行当中，因此会存在假共享的问题，程序的执行时间会变长。</p>
-<p>下面的代码是优化过后的代码，在变量a前面和后面分别加入56个字节的数据，再加上a的8个字节（long类型是8个字节），这样a前后加上a的数据有64个字节，而现在主流的缓存行是64个字节，够一个缓存行的大小，因为数据a和数据b就不会在同一个缓存行当中，因此就不会存在<strong>假共享</strong>的问题了。而下面的代码在我笔记本当中执行的时间大约为<strong>5秒</strong>。这就足以看出<strong>假共享</strong>会对程序的执行带来多大影响了。</p>
+</code></pre></div><p>上面的代码比较简单，这里就不进行说明了，上面的代码在我的笔记本上的执行时间大约是<strong>17 秒</strong>。</p>
+<p>上面的代码变量 a 和变量 b 在内存当中的位置是相邻的，他们在被 CPU 加载之后会在同一个缓存行当中，因此会存在假共享的问题，程序的执行时间会变长。</p>
+<p>下面的代码是优化过后的代码，在变量 a 前面和后面分别加入 56 个字节的数据，再加上 a 的 8 个字节（long 类型是 8 个字节），这样 a 前后加上 a 的数据有 64 个字节，而现在主流的缓存行是 64 个字节，够一个缓存行的大小，因为数据 a 和数据 b 就不会在同一个缓存行当中，因此就不会存在<strong>假共享</strong>的问题了。而下面的代码在我笔记本当中执行的时间大约为<strong>5 秒</strong>。这就足以看出<strong>假共享</strong>会对程序的执行带来多大影响了。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">class</span> <span class="tok-nc">Data</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kd">volatile</span><span class="tok-w"> </span><span class="tok-kt">long</span><span class="tok-w"> </span><span class="tok-n">a1</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">a2</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">a3</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">a4</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">a5</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">a6</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">a7</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kd">volatile</span><span class="tok-w"> </span><span class="tok-kt">long</span><span class="tok-w"> </span><span class="tok-n">a</span><span class="tok-p">;</span>
@@ -223,8 +223,8 @@
 <span class="tok-w">    </span><span class="tok-n">System</span><span class="tok-p">.</span><span class="tok-na">out</span><span class="tok-p">.</span><span class="tok-na">println</span><span class="tok-p">(</span><span class="tok-n">data</span><span class="tok-p">.</span><span class="tok-na">b</span><span class="tok-p">);</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><h3 id="jdk解决假共享">JDK解决假共享</h3>
-<p>为了解决<strong>假共享</strong>的问题，JDK为我们提供了一个注解<code>@Contened</code>解决假共享的问题。</p>
+</code></pre></div><h3 id="jdk-解决假共享">JDK 解决假共享</h3>
+<p>为了解决<strong>假共享</strong>的问题，JDK 为我们提供了一个注解 <code>@Contened</code> 解决假共享的问题。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">sun.misc.Contended</span><span class="tok-p">;</span>
 
 <span class="tok-kd">class</span> <span class="tok-nc">Data</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -262,16 +262,16 @@
 <span class="tok-w">    </span><span class="tok-n">System</span><span class="tok-p">.</span><span class="tok-na">out</span><span class="tok-p">.</span><span class="tok-na">println</span><span class="tok-p">(</span><span class="tok-n">data</span><span class="tok-p">.</span><span class="tok-na">b</span><span class="tok-p">);</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>上面代码的执行时间也是5秒左右，和之前我们自己在变量的左右两边插入变量的效果是一样的，但是JDK提供的这个接口和我们自己实现的还是有所区别的。（**注意：**上面的代码是在JDK1.8下执行的，如果要想<code>@Contended</code>注解生效，你还需要在JVM参数上加入<code>-XX:-RestrictContended</code>，这样上面的代码才能生效否则是不能够生效的）</p>
+</code></pre></div><p>上面代码的执行时间也是 5 秒左右，和之前我们自己在变量的左右两边插入变量的效果是一样的，但是 JDK 提供的这个接口和我们自己实现的还是有所区别的。（**注意：**上面的代码是在 JDK1.8 下执行的，如果要想 <code>@Contended</code> 注解生效，你还需要在 JVM 参数上加入 <code>-XX:-RestrictContended</code>，这样上面的代码才能生效否则是不能够生效的）</p>
 <ul>
 <li>
-<p>在我们自己解决假共享的代码当中，是在变量<code>a</code>的左右两边加入56个字节的其他变量，让他和变量<code>b</code>不在同一个缓存行当中。</p>
+<p>在我们自己解决假共享的代码当中，是在变量 <code>a</code> 的左右两边加入 56 个字节的其他变量，让他和变量 <code>b</code> 不在同一个缓存行当中。</p>
 </li>
 <li>
-<p>在JDK给我们提供的注解<code>@Contended</code>，是在被加注解的字段的右边加入一定数量的空字节，默认加入128空字节，那么变量<code>a</code>和变量<code>b</code>之间的内存地址大一点，最终不在同一个缓存行当中。这个字节数量可以使用JVM参数<code>-XX:ContendedPaddingWidth=64</code>，进行控制，比如这个是64个字节。</p>
+<p>在 JDK 给我们提供的注解 <code>@Contended</code>，是在被加注解的字段的右边加入一定数量的空字节，默认加入 128 空字节，那么变量 <code>a</code> 和变量 <code>b</code> 之间的内存地址大一点，最终不在同一个缓存行当中。这个字节数量可以使用 JVM 参数 <code>-XX:ContendedPaddingWidth=64</code>，进行控制，比如这个是 64 个字节。</p>
 </li>
 <li>
-<p>除此之外<code>@Contended</code>注解还能够将变量进行分组：</p>
+<p>除此之外 <code>@Contended</code> 注解还能够将变量进行分组：</p>
 </li>
 </ul>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">class</span> <span class="tok-nc">Data</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -283,7 +283,7 @@
 <span class="tok-w">  </span><span class="tok-nd">@Contended</span><span class="tok-p">(</span><span class="tok-s">"bc"</span><span class="tok-p">)</span>
 <span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kd">volatile</span><span class="tok-w"> </span><span class="tok-kt">long</span><span class="tok-w"> </span><span class="tok-n">c</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>在解析注解的时候会让同一组的变量在内存当中的位置相邻，不同的组之间会有一定数量的空字节，配置方式还是跟上面一样，默认每组之间空字节的数量为128。</p>
+</code></pre></div><p>在解析注解的时候会让同一组的变量在内存当中的位置相邻，不同的组之间会有一定数量的空字节，配置方式还是跟上面一样，默认每组之间空字节的数量为 128。</p>
 <p>比如上面的变量在内存当中的逻辑布局详细布局如下：</p>
 <figure class="diagram svg-figure" id="figure-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1890 232" role="img"
      aria-label="对象内存布局：ObjectHeader 之后是填充、三个变量与填充，按字节对齐排列"
@@ -320,7 +320,7 @@
     296   128        (loss due to the next object alignment)
 Instance size: 424 bytes
 Space losses: 260 bytes internal + 128 bytes external = 388 bytes total
-</code></pre></div><p>上面的内容是通过下面代码打印的，你只要在pom文件当中引入包<code>jol</code>即可：</p>
+</code></pre></div><p>上面的内容是通过下面代码打印的，你只要在 pom 文件当中引入包 <code>jol</code> 即可：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">org.openjdk.jol.info.ClassLayout</span><span class="tok-p">;</span>
 <span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">sun.misc.Contended</span><span class="tok-p">;</span>
 
@@ -342,8 +342,8 @@ Space losses: 260 bytes internal + 128 bytes external = 388 bytes total
 <span class="tok-w">    </span><span class="tok-n">System</span><span class="tok-p">.</span><span class="tok-na">out</span><span class="tok-p">.</span><span class="tok-na">println</span><span class="tok-p">(</span><span class="tok-n">ClassLayout</span><span class="tok-p">.</span><span class="tok-na">parseInstance</span><span class="tok-p">(</span><span class="tok-n">data</span><span class="tok-p">).</span><span class="tok-na">toPrintable</span><span class="tok-p">());</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><h2 id="从更低层次c语言看假共享">从更低层次C语言看假共享</h2>
-<p>前面我们是使用Java语言去验证<strong>假共享</strong>，在本小节当中我们通过一个C语言的多线程程序（使用pthread）去验证<strong>假共享</strong>。（下面的代码在类Unix系统都可以执行）</p>
+</code></pre></div><h2 id="从更低层次-c-语言看假共享">从更低层次 C 语言看假共享</h2>
+<p>前面我们是使用 Java 语言去验证<strong>假共享</strong>，在本小节当中我们通过一个 C 语言的多线程程序（使用 pthread）去验证<strong>假共享</strong>。（下面的代码在类 Unix 系统都可以执行）</p>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;stdio.h&gt;</span>
 <span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;pthread.h&gt;</span>
 <span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;time.h&gt;</span>
@@ -384,20 +384,20 @@ Space losses: 260 bytes internal + 128 bytes external = 388 bytes total
 <span class="tok-p">}</span>
 </code></pre></div><p>上面代码的输出结果如下图所示：</p>
 <p><img src="/content/zh/images/cscore/images/concurrency/37.webp" alt="" loading="lazy" /></p>
-<p>我们首先来解释一下上面<code>time</code>命令的输出：</p>
+<p>我们首先来解释一下上面 <code>time</code> 命令的输出：</p>
 <ul>
 <li><code>readl</code>：这个表示真实世界当中的墙钟时间，就是表示这个程序执行所花费的时间，这个秒单位和我们平常说的秒是一样的。</li>
-<li><code>user</code>：这个表示程序在用户态执行的CPU时间，CPU时间和真实时间是不一样的，这里需要注意区分，这里的秒和我们平常的秒是不一样的。</li>
-<li><code>sys</code>：这个表示程序在内核态执行所花费的CPU时间。</li>
+<li><code>user</code>：这个表示程序在用户态执行的 CPU 时间，CPU 时间和真实时间是不一样的，这里需要注意区分，这里的秒和我们平常的秒是不一样的。</li>
+<li><code>sys</code>：这个表示程序在内核态执行所花费的 CPU 时间。</li>
 </ul>
 <p>从上面程序的输出结果我们可以很明显的看出来当操作的两个整型变量相隔距离远的时候，也就是不在同一个缓存行的时候，程序执行的速度是比数据隔得近在同一个缓存行的时候快得多，这也从侧面显示了<strong>假共享</strong>很大程度的降低了程序执行的效率。</p>
 <h2 id="总结">总结</h2>
 <p>在本篇文章当中主要讨论了以下内容：</p>
 <ul>
 <li>当多个线程操作同一个缓存行当中的多个不同的变量时，虽然他们事实上没有对数据进行共享，但是他们对同一个缓存行当中的数据进行修改，而由于缓存一致性协议的存在会导致程序执行的效率降低，这种现象叫做<strong>假共享</strong>。</li>
-<li>在Java程序当中我们如果想让多个变量不在同一个缓存行当中的话，我们可以在变量的旁边通过增加其他变量的方式让多个不同的变量不在同一个缓存行。</li>
-<li>JDK也为我们提供了<code>Contended</code>注解可以在字段的后面通过增加空字节的方式让多个数据不在同一个缓存行，而且你需要在JVM参数当中加入<code>-XX:-RestrictContended</code>，同时你可以通过JVM参数<code>-XX:ContendedPaddingWidth=64</code>调整空字节的数目。JDK8之后注解<code>Contended</code>在JDK当中的位置有所变化，大家可以查询一下。</li>
-<li>我们也是用了C语言的API去测试了假共享，事实上在Java虚拟机当中底层的线程也是通过调用<code>pthread_create</code>进行创建的。</li>
+<li>在 Java 程序当中我们如果想让多个变量不在同一个缓存行当中的话，我们可以在变量的旁边通过增加其他变量的方式让多个不同的变量不在同一个缓存行。</li>
+<li>JDK 也为我们提供了 <code>Contended</code> 注解可以在字段的后面通过增加空字节的方式让多个数据不在同一个缓存行，而且你需要在 JVM 参数当中加入 <code>-XX:-RestrictContended</code>，同时你可以通过 JVM 参数 <code>-XX:ContendedPaddingWidth=64</code> 调整空字节的数目。JDK8 之后注解 <code>Contended</code> 在 JDK 当中的位置有所变化，大家可以查询一下。</li>
+<li>我们也是用了 C 语言的 API 去测试了假共享，事实上在 Java 虚拟机当中底层的线程也是通过调用 <code>pthread_create</code> 进行创建的。</li>
 </ul>
 <hr />
 <p>更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
@@ -407,7 +407,7 @@ Space losses: 260 bytes internal + 128 bytes external = 388 bytes total
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-concurrency-06futuretask/"><span>较新</span>60行自己动手写FutureTask</a><a class="next" href="/posts/cscore-concurrency-04volatile/"><span>较旧</span>万字长文：从计算机本源深入探寻volatile和Java内存模型</a>    </nav>
+<a class="prev" href="/posts/cscore-concurrency-06futuretask/"><span>较新</span>60 行自己动手写 FutureTask</a><a class="next" href="/posts/cscore-concurrency-04volatile/"><span>较旧</span>万字长文：从计算机本源深入探寻 volatile 和 Java 内存模型</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>
@@ -438,10 +438,10 @@ Space losses: 260 bytes internal + 128 bytes external = 388 bytes total
       <li class="toc-l2"><a href="#假共享false-sharing">假共享（False Sharing）</a></li>
       <li class="toc-l3"><a href="#缓存行">缓存行</a></li>
       <li class="toc-l3"><a href="#假共享">假共享</a></li>
-      <li class="toc-l2"><a href="#java代码复现假共享">Java代码复现假共享</a></li>
+      <li class="toc-l2"><a href="#java-代码复现假共享">Java 代码复现假共享</a></li>
       <li class="toc-l3"><a href="#复现假共享">复现假共享</a></li>
-      <li class="toc-l3"><a href="#jdk解决假共享">JDK解决假共享</a></li>
-      <li class="toc-l2"><a href="#从更低层次c语言看假共享">从更低层次C语言看假共享</a></li>
+      <li class="toc-l3"><a href="#jdk-解决假共享">JDK 解决假共享</a></li>
+      <li class="toc-l2"><a href="#从更低层次-c-语言看假共享">从更低层次 C 语言看假共享</a></li>
       <li class="toc-l2"><a href="#总结">总结</a></li>
     </ol>
   </aside>

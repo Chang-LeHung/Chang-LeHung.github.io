@@ -7,8 +7,8 @@
 <meta name="description" content="前言 在上篇文章 通过组合问题看透回溯法 当中我们通过介绍一个组合问题，仔细地分析了组合问题的回溯过程。我们之后会继续介绍一些比较经典的回溯算法题，帮助深入彻底理解回溯算法的执行过程和原理，如果对回溯的整个过程还不是很了解的话可以先阅读上面那篇文章。 组合总和 给你一个 无重复元素 的整数数组 ca">
 <meta property="og:title" content="组合总和">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -72,18 +72,18 @@
 <p>candidates 中的 同一个 数字可以 无限制重复被选取 。如果至少一个数字的被选数量不同，则两种组合是不同的。</p>
 <p>对于给定的输入，保证和为 target 的不同组合数少于 150 个。</p>
 </blockquote>
-<p>例1：</p>
+<p>例 1：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-n">输入</span><span class="tok-err">：</span><span class="tok-n">candidates</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-o">[</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">3</span><span class="tok-p">,</span><span class="tok-mi">6</span><span class="tok-p">,</span><span class="tok-mi">7</span><span class="tok-o">]</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">target</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">7</span>
 <span class="tok-n">输出</span><span class="tok-err">：</span><span class="tok-o">[[</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">3</span><span class="tok-o">]</span><span class="tok-p">,</span><span class="tok-o">[</span><span class="tok-mi">7</span><span class="tok-o">]]</span>
 <span class="tok-n">解释</span><span class="tok-err">：</span>
 <span class="tok-mi">2</span><span class="tok-w"> </span><span class="tok-n">和</span><span class="tok-w"> </span><span class="tok-mi">3</span><span class="tok-w"> </span><span class="tok-n">可以形成一组候选</span><span class="tok-err">，</span><span class="tok-mi">2</span><span class="tok-w"> </span><span class="tok-o">+</span><span class="tok-w"> </span><span class="tok-mi">2</span><span class="tok-w"> </span><span class="tok-o">+</span><span class="tok-w"> </span><span class="tok-mi">3</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">7</span><span class="tok-w"> </span><span class="tok-err">。</span><span class="tok-n">注意</span><span class="tok-w"> </span><span class="tok-mi">2</span><span class="tok-w"> </span><span class="tok-n">可以使用多次</span><span class="tok-err">。</span>
 <span class="tok-mi">7</span><span class="tok-w"> </span><span class="tok-n">也是一个候选</span><span class="tok-err">，</span><span class="tok-w"> </span><span class="tok-mi">7</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">7</span><span class="tok-w"> </span><span class="tok-err">。</span>
 <span class="tok-n">仅有这两种组合</span><span class="tok-err">。</span>
-</code></pre></div><p>例2：</p>
+</code></pre></div><p>例 2：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-nl">输入</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-n">candidates</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-o">[</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">3</span><span class="tok-p">,</span><span class="tok-mi">5</span><span class="tok-o">]</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">target</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mi">8</span>
 <span class="tok-nl">输出</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-o">[[</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">2</span><span class="tok-o">]</span><span class="tok-p">,</span><span class="tok-o">[</span><span class="tok-mi">2</span><span class="tok-p">,</span><span class="tok-mi">3</span><span class="tok-p">,</span><span class="tok-mi">3</span><span class="tok-o">]</span><span class="tok-p">,</span><span class="tok-o">[</span><span class="tok-mi">3</span><span class="tok-p">,</span><span class="tok-mi">5</span><span class="tok-o">]]</span>
 </code></pre></div><h2 id="解法">解法</h2>
-<p>根据题目的意思我们是需要从给定的集合当中选出几个数据，而且可以进行重复选取，只需要保证被我们选中的数据的和为<code>target</code>即可。对于这个问题我们可以构造一个如下图所示的解树：（下面的树的<code>target = 8, candidates = [2,3,5]</code>，当被选中的数据的和大于8的时候我们不需要再往下进行遍历了，因为再选择数据的话，被选择的数据的和只会大于8，这永远不可能等于<code>target = 8</code>）</p>
+<p>根据题目的意思我们是需要从给定的集合当中选出几个数据，而且可以进行重复选取，只需要保证被我们选中的数据的和为 <code>target</code> 即可。对于这个问题我们可以构造一个如下图所示的解树：（下面的树的 <code>target = 8, candidates = [2,3,5]</code>，当被选中的数据的和大于 8 的时候我们不需要再往下进行遍历了，因为再选择数据的话，被选择的数据的和只会大于 8，这永远不可能等于 <code>target = 8</code>）</p>
 <figure class="diagram svg-figure" id="figure-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1824 712" role="img" aria-label="回溯去重的搜索树：每个节点由「待选择的数据」与「已选择的数据」两格组成，边上的选2、选3、选5 是本轮选择的数据，绿色格子表示得到正确结果的节点" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-backtrace13" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -256,7 +256,7 @@
     <text x="454" y="685">[5]</text>
     <text x="540" y="685">[2,2,2,5]</text>
   </g>
-</svg></figure><p>可能你会对上面的解树有所疑问，为什么我们选完2之后是从<code>[2, 3, 5]</code>当中继续选择数据，选择完3之后是从<code>[3,5]</code>当中继续选择数据，而选择完5之后只能从<code>[5]</code>当中选择数据呢？</p>
+</svg></figure><p>可能你会对上面的解树有所疑问，为什么我们选完 2 之后是从 <code>[2, 3, 5]</code> 当中继续选择数据，选择完 3 之后是从 <code>[3,5]</code> 当中继续选择数据，而选择完 5 之后只能从 <code>[5]</code> 当中选择数据呢？</p>
 <p>事实上我们是需要穷举所有的组合的然后一一进行匹配，所以我们现在的问题是上面的树穷举完所有的组合了吗？上面的树是穷举完所有的组合了的，下面我们分析一下为什么上面的树能够覆盖所有的组合。</p>
 <p>穷举的组合如下：</p>
 <ul>
@@ -267,9 +267,9 @@
 </ul>
 <p>我们现在来仔细分析一样上面的解树：</p>
 <ul>
-<li>我们再进行第一次选择的时候，当我们选择完2之后还可以从<code>[2, 3, 5]</code>当中进行选择，这就表示了2和其他所有数据<code>[3, 5]</code>进行了组合，因为题目说明我们还可以进行重复选择，因此还加入了2，这就保证了2进行了所有的组合。</li>
-<li>我们再进行第一次选择的时候。当我们选择3的时候，还能从<code>[3, 5]</code>当中进行选择，选择3的原因也是因为可以重复进行选择，但是选择5的原因是因为需要和其他所有数据进行组合。在这里你可能还会有一个疑问就是3不是只和5进行了组合吗，还缺它和2的组合啊，仔细想一想我们在前一步选择2的时候已经将2和3的组合遍历过一遍了，因此在这不需要再进行组合了。</li>
-<li>同样的道理我们在第一次选择5的时候，不需要和在他前面的数据进行组合，因为在他前面的数据已经遍历过所有跟5的组合了。</li>
+<li>我们再进行第一次选择的时候，当我们选择完 2 之后还可以从 <code>[2, 3, 5]</code> 当中进行选择，这就表示了 2 和其他所有数据 <code>[3, 5]</code> 进行了组合，因为题目说明我们还可以进行重复选择，因此还加入了 2，这就保证了 2 进行了所有的组合。</li>
+<li>我们再进行第一次选择的时候。当我们选择 3 的时候，还能从 <code>[3, 5]</code> 当中进行选择，选择 3 的原因也是因为可以重复进行选择，但是选择 5 的原因是因为需要和其他所有数据进行组合。在这里你可能还会有一个疑问就是 3 不是只和 5 进行了组合吗，还缺它和 2 的组合啊，仔细想一想我们在前一步选择 2 的时候已经将 2 和 3 的组合遍历过一遍了，因此在这不需要再进行组合了。</li>
+<li>同样的道理我们在第一次选择 5 的时候，不需要和在他前面的数据进行组合，因为在他前面的数据已经遍历过所有跟 5 的组合了。</li>
 </ul>
 <figure class="diagram svg-figure" id="figure-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1832 722" role="img" aria-label="在三层数据中用选与不选展开的决策树：每个节点左侧是已选集合，右侧是待选数据，绿色节点为得到正确结果的节点" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
@@ -714,7 +714,7 @@
 </code></pre></div></li>
 </ul>
 <h2 id="完整代码">完整代码</h2>
-<h3 id="c版">C++版</h3>
+<h3 id="c-版">C++ 版</h3>
 <div class="code-block" data-lang="cpp"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">Solution</span><span class="tok-w"> </span><span class="tok-p">{</span>
 
 <span class="tok-w">    </span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-kt">int</span><span class="tok-o">&gt;&gt;</span><span class="tok-w"> </span><span class="tok-n">ans</span><span class="tok-p">;</span>
@@ -740,7 +740,7 @@
 <span class="tok-w">        </span><span class="tok-p">}</span>
 <span class="tok-w">    </span><span class="tok-p">}</span>
 <span class="tok-p">};</span>
-</code></pre></div><h3 id="java版">Java版</h3>
+</code></pre></div><h3 id="java-版">Java 版</h3>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">class</span> <span class="tok-nc">Solution</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-n">List</span><span class="tok-o">&lt;</span><span class="tok-n">List</span><span class="tok-o">&lt;</span><span class="tok-n">Integer</span><span class="tok-o">&gt;&gt;</span><span class="tok-w"> </span><span class="tok-n">res</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">ArrayList</span><span class="tok-o">&lt;&gt;</span><span class="tok-p">();</span>
 <span class="tok-w">    </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-n">List</span><span class="tok-o">&lt;</span><span class="tok-n">Integer</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">path</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">ArrayList</span><span class="tok-o">&lt;&gt;</span><span class="tok-p">();</span>
@@ -769,7 +769,7 @@
 
 <span class="tok-p">}</span>
 </code></pre></div><h2 id="总结">总结</h2>
-<p>这道题目体现了经典的回溯过程，就是在往集合当加入数据之后，再经过遍历完成，就需要将之前加入的数据移出，而这个回到开始的状态的现象就叫做回溯，即回到之前的状态。但是在这个题目当中还需要注意一点的是他的数据可以重复进行使用，因此在遍历传递参数的时候需要传递的是<code>i</code>而不是<code>i+1</code>，这一点需要注意。</p>
+<p>这道题目体现了经典的回溯过程，就是在往集合当加入数据之后，再经过遍历完成，就需要将之前加入的数据移出，而这个回到开始的状态的现象就叫做回溯，即回到之前的状态。但是在这个题目当中还需要注意一点的是他的数据可以重复进行使用，因此在遍历传递参数的时候需要传递的是 <code>i</code> 而不是 <code>i+1</code>，这一点需要注意。</p>
 <hr />
 <p>以上就是本篇文章的所有内容了，我是<strong>LeHung</strong>，我们下期再见！！！更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：<strong>一无是处的研究僧</strong>，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>
@@ -810,8 +810,8 @@
       <li class="toc-l2"><a href="#解法">解法</a></li>
       <li class="toc-l2"><a href="#写代码的流程">写代码的流程</a></li>
       <li class="toc-l2"><a href="#完整代码">完整代码</a></li>
-      <li class="toc-l3"><a href="#c版">C++版</a></li>
-      <li class="toc-l3"><a href="#java版">Java版</a></li>
+      <li class="toc-l3"><a href="#c-版">C++ 版</a></li>
+      <li class="toc-l3"><a href="#java-版">Java 版</a></li>
       <li class="toc-l2"><a href="#总结">总结</a></li>
     </ol>
   </aside>

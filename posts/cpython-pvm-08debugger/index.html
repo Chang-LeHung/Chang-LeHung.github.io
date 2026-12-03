@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>深入理解python虚拟机：调试器实现原理与源码分析 · Chang-LeHung</title>
+<title>深入理解 python 虚拟机：调试器实现原理与源码分析 · Chang-LeHung</title>
 <meta name="description" content="调试器是一个编程语言非常重要的部分，调试器是一种用于诊断和修复代码错误（或称为 bug）的工具，它允许开发者在程序执行时逐步查看和分析代码的状态和行为，它可以帮助开发者诊断和修复代码错误，理解程序的行为，优化性能。无论在哪种编程语言中，调试器都是一个强大的工具，对于提高开发效率和代码质量都起着积极的">
-<meta property="og:title" content="深入理解python虚拟机：调试器实现原理与源码分析">
+<meta property="og:title" content="深入理解 python 虚拟机：调试器实现原理与源码分析">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -57,7 +57,7 @@
 <article class="post">
   <div class="post-main">
     <header class="post-head">
-      <h1>深入理解python虚拟机：调试器实现原理与源码分析</h1>
+      <h1>深入理解 python 虚拟机：调试器实现原理与源码分析</h1>
       <p class="post-meta">
         <time datetime="2025-06-28">2025-06-28</time>
         <span class="sep">·</span>6 分钟        <span class="sep">·</span><a class="taglink" href="/tags/python/">Python</a>        <span class="sep">·</span><a class="taglink" href="/tags/虚拟机/">虚拟机</a>      </p>
@@ -111,8 +111,8 @@
 <p>根据前面的学习我们可以了解到，一个 python 程序的执行首先需要经过 python 编译器编译成 python 字节码，然后交给 python 虚拟机进行执行，如果需要程序停下来就一定需要虚拟机给上层的 python 程序提供接口，让程序在执行的时候可以知道现在执行到什么位置了。这个神秘的机制就隐藏在 sys 这个模块当中，事实上这个模块几乎承担了所有我们与 python 解释器交互的接口。实现调试器一个非常重要的函数就是 sys.settrace 函数，这个函数将为线程设置一个追踪函数，当虚拟机有函数调用，执行完一行代码的时候、甚至执行完一条字节码之后就会执行这个函数。</p>
 <p>设置系统的跟踪函数，允许在 Python 中实现一个 Python 源代码调试器。该函数是线程特定的；为了支持多线程调试，必须对每个正在调试的线程注册一个跟踪函数，使用 settrace() 或者使用 threading.settrace() 。</p>
 <p>跟踪函数应该有三个参数：frame、event 和 arg。frame 是当前的栈帧。event 是一个字符串：'call'、'line'、'return'、'exception'、 'opcode' 、'c_call' 或者  'c_exception'。arg 取决于事件类型。</p>
-<p><strong>跟踪函数在每次进入新的局部作用域时被调用（事件设置为'call'）；它应该返回一个引用，用于新作用域的本地跟踪函数，或者如果不想在该作用域中进行跟踪，则返回None。</strong></p>
-<p>如果在跟踪函数中发生任何错误，它将被取消设置，就像调用settrace(None)一样。</p>
+<p><strong>跟踪函数在每次进入新的局部作用域时被调用（事件设置为'call'）；它应该返回一个引用，用于新作用域的本地跟踪函数，或者如果不想在该作用域中进行跟踪，则返回 None。</strong></p>
+<p>如果在跟踪函数中发生任何错误，它将被取消设置，就像调用 settrace(None) 一样。</p>
 <p>事件的含义如下：</p>
 <ul>
 <li>
@@ -122,10 +122,10 @@
 <p>line，将要执行一行新的代码，参数 arg 的值为 None 。</p>
 </li>
 <li>
-<p>return，函数（或其他代码块）即将返回。调用本地跟踪函数；arg 是将要返回的值，如果事件是由引发的异常引起的，则arg为None。跟踪函数的返回值将被忽略。</p>
+<p>return，函数（或其他代码块）即将返回。调用本地跟踪函数；arg 是将要返回的值，如果事件是由引发的异常引起的，则 arg 为 None。跟踪函数的返回值将被忽略。</p>
 </li>
 <li>
-<p>exception，发生了异常。调用本地跟踪函数；arg是一个元组（exception，value，traceback）；返回值指定了新的本地跟踪函数。</p>
+<p>exception，发生了异常。调用本地跟踪函数；arg 是一个元组（exception，value，traceback）；返回值指定了新的本地跟踪函数。</p>
 </li>
 <li>
 <p>opcode，解释器即将执行新的字节码指令。调用本地跟踪函数；arg 为 None；返回值指定了新的本地跟踪函数。默认情况下，不会发出每个操作码的事件：必须通过在帧上设置 f_trace_opcodes 为 True 来显式请求。</p>
@@ -422,7 +422,7 @@ debugging<span class="tok-w"> </span>line:<span class="tok-w">         </span><s
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cpython-pvm-09binpyc/"><span>较新</span>深入理解 python 虚拟机：破解核心魔法——反序列化 pyc 文件</a><a class="next" href="/posts/cpython-pvm-07frameobject/"><span>较旧</span>深入理解python虚拟机：程序执行的载体——栈帧</a>    </nav>
+<a class="prev" href="/posts/cpython-pvm-09binpyc/"><span>较新</span>深入理解 python 虚拟机：破解核心魔法——反序列化 pyc 文件</a><a class="next" href="/posts/cpython-pvm-07frameobject/"><span>较旧</span>深入理解 python 虚拟机：程序执行的载体——栈帧</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

@@ -7,8 +7,8 @@
 <meta name="description" content="前言 在上篇文章 线程池的前世今生 当中我们介绍了实现线程池的原理，在这篇文章当中我们主要介绍实现一个非常简易版的线程池，深入的去理解其中的原理，麻雀虽小，五脏俱全。 线程池的具体实现 线程池实现思路 任务保存到哪里？ 在上一篇文章 线程池的前世今生 当中我们具体去介绍了线程池当中的原理。在线程池当">
 <meta property="og:title" content="自己动手写乞丐版线程池">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -69,10 +69,10 @@
 <h2 id="线程池的具体实现">线程池的具体实现</h2>
 <h3 id="线程池实现思路">线程池实现思路</h3>
 <h4 id="任务保存到哪里">任务保存到哪里？</h4>
-<p>在上一篇文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247486999&amp;idx=1&amp;sn=53cc8c0a3bbf78bd35eb9f0d1322f7d6&amp;chksm=cf0c921ef87b1b088d9db6e2d5c2de1288dc582ee181b80bf9d6a920f4f655c986ab771fb002&amp;token=1326758682&amp;lang=zh_CN#rd">线程池的前世今生</a>当中我们具体去介绍了线程池当中的原理。在线程池当中我们有很多个线程不断的从任务池（用户在使用线程池的时候不断的使用<code>execute</code>方法将任务添加到线程池当中）里面去拿任务然后执行，现在需要思考我们应该用什么去实现任务池呢？</p>
-<p>答案是阻塞队列，因为我们需要保证在多个线程往任务池里面加入任务的时候并发安全，JDK已经给我们提供了这样的数据结构——<code>BlockingQueue</code>，这个是一个并发安全的阻塞队列，他之所以叫做阻塞队列，是因为我们可以设置队列当中可以容纳数据的个数，当加入到队列当中的数据超过这个值的时候，试图将数据加入到阻塞队列当中的线程就会被挂起。当队列当中为空的时候，试图从队列当中取出数据的线程也会被挂起。</p>
+<p>在上一篇文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247486999&amp;idx=1&amp;sn=53cc8c0a3bbf78bd35eb9f0d1322f7d6&amp;chksm=cf0c921ef87b1b088d9db6e2d5c2de1288dc582ee181b80bf9d6a920f4f655c986ab771fb002&amp;token=1326758682&amp;lang=zh_CN#rd">线程池的前世今生</a>当中我们具体去介绍了线程池当中的原理。在线程池当中我们有很多个线程不断的从任务池（用户在使用线程池的时候不断的使用 <code>execute</code> 方法将任务添加到线程池当中）里面去拿任务然后执行，现在需要思考我们应该用什么去实现任务池呢？</p>
+<p>答案是阻塞队列，因为我们需要保证在多个线程往任务池里面加入任务的时候并发安全，JDK 已经给我们提供了这样的数据结构——<code>BlockingQueue</code>，这个是一个并发安全的阻塞队列，他之所以叫做阻塞队列，是因为我们可以设置队列当中可以容纳数据的个数，当加入到队列当中的数据超过这个值的时候，试图将数据加入到阻塞队列当中的线程就会被挂起。当队列当中为空的时候，试图从队列当中取出数据的线程也会被挂起。</p>
 <h4 id="线程的设计">线程的设计</h4>
-<p>在我们自己实现的线程池当中我们定一个<code>Worker</code>类去不断的从任务池当中取出任务，然后进行执行。在我们自己定义的<code>worker</code>当中还需要有一个变量<code>isStopped</code>表示线程是否停止工作。同时在<code>worker</code>当中还需要保存当前是哪个线程在执行任务，因此在我们自己设计的<code>woker</code>类当中还需要有一个<code>thisThread</code>变量，保存正在执行任务的线程，因此<code>worker</code>的整体设计如下：</p>
+<p>在我们自己实现的线程池当中我们定一个 <code>Worker</code> 类去不断的从任务池当中取出任务，然后进行执行。在我们自己定义的 <code>worker</code> 当中还需要有一个变量 <code>isStopped</code> 表示线程是否停止工作。同时在 <code>worker</code> 当中还需要保存当前是哪个线程在执行任务，因此在我们自己设计的 <code>woker</code> 类当中还需要有一个 <code>thisThread</code> 变量，保存正在执行任务的线程，因此 <code>worker</code> 的整体设计如下：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">package</span><span class="tok-w"> </span><span class="tok-nn">cscore.concurrent.java.threadpool</span><span class="tok-p">;</span>
 
 <span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">java.util.concurrent.BlockingQueue</span><span class="tok-p">;</span>
@@ -118,7 +118,7 @@
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
 </code></pre></div><h4 id="线程池的参数">线程池的参数</h4>
-<p>在我们自己实现的线程池当中，我们只需要定义两个参数一个是线程的个数，另外一个是阻塞队列（任务池）当中最大的任务个数。在我们自己实现的线程池当中还需要有一个变量<code>isStopped</code>表示线程池是否停止工作了，因此线程池的初步设计大致如下：</p>
+<p>在我们自己实现的线程池当中，我们只需要定义两个参数一个是线程的个数，另外一个是阻塞队列（任务池）当中最大的任务个数。在我们自己实现的线程池当中还需要有一个变量 <code>isStopped</code> 表示线程池是否停止工作了，因此线程池的初步设计大致如下：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">  </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-n">BlockingQueue</span><span class="tok-w"> </span><span class="tok-n">taskQueue</span><span class="tok-p">;</span><span class="tok-w"> </span><span class="tok-c1">// 任务池</span>
 <span class="tok-w">  </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-kd">volatile</span><span class="tok-w"> </span><span class="tok-kt">boolean</span><span class="tok-w"> </span><span class="tok-n">isStopped</span><span class="tok-p">;</span><span class="tok-w"> </span><span class="tok-c1">// </span>
 <span class="tok-w">  </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-kd">final</span><span class="tok-w"> </span><span class="tok-n">List</span><span class="tok-o">&lt;</span><span class="tok-n">Worker</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">workers</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">ArrayList</span><span class="tok-o">&lt;&gt;</span><span class="tok-p">();</span><span class="tok-c1">// 保存所所有的执行任务的线程</span>
@@ -136,7 +136,7 @@
 <span class="tok-w">    </span><span class="tok-p">}</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 </code></pre></div><h3 id="线程池实现代码">线程池实现代码</h3>
-<p>在上文当中我们大致设计的线程池的初步结构，从上面的结果可以看出当我们造一个<code>ThreadPool</code>对象的时候会产生指定线程的数目线程并且启动他们去执行任务，现在我们还需要设计的就是如何关闭线程！我们在关闭线程的时候还需要保证所有的任务都被执行完成然后才关闭所有的线程，再退出，我们设计这个方法为<code>shutDown</code>。除此之外我们还设计一个函数可以强制退出，不用执行所有的任务了，就直接退出，这个方法为<code>stop</code>。整个线程池实现的代码如下：</p>
+<p>在上文当中我们大致设计的线程池的初步结构，从上面的结果可以看出当我们造一个 <code>ThreadPool</code> 对象的时候会产生指定线程的数目线程并且启动他们去执行任务，现在我们还需要设计的就是如何关闭线程！我们在关闭线程的时候还需要保证所有的任务都被执行完成然后才关闭所有的线程，再退出，我们设计这个方法为 <code>shutDown</code>。除此之外我们还设计一个函数可以强制退出，不用执行所有的任务了，就直接退出，这个方法为 <code>stop</code>。整个线程池实现的代码如下：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">package</span><span class="tok-w"> </span><span class="tok-nn">cscore.concurrent.java.threadpool</span><span class="tok-p">;</span>
 
 <span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">java.util.ArrayList</span><span class="tok-p">;</span>
@@ -224,7 +224,7 @@
 <span class="tok-n">ThreadPool</span><span class="tok-o">-</span><span class="tok-mi">1</span><span class="tok-o">-</span><span class="tok-n">thread</span><span class="tok-w"> </span><span class="tok-n">say</span><span class="tok-w"> </span><span class="tok-n">hello</span><span class="tok-w"> </span><span class="tok-mi">0</span>
 </code></pre></div><p>从上面的结果来看确实实现了线程池的效果。</p>
 <h3 id="杂谈">杂谈</h3>
-<p>可能你会有疑问，当我们调用 <code>interrupt</code>的时候是如何产生异常的，我们仔细看一个阻塞队列的实现。在<code>ArrayBlockingQueue</code>当中<code>take</code>方法实现如下：</p>
+<p>可能你会有疑问，当我们调用 <code>interrupt</code> 的时候是如何产生异常的，我们仔细看一个阻塞队列的实现。在 <code>ArrayBlockingQueue</code> 当中 <code>take</code> 方法实现如下：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">    </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-nf">take</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-kd">throws</span><span class="tok-w"> </span><span class="tok-n">InterruptedException</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">        </span><span class="tok-kd">final</span><span class="tok-w"> </span><span class="tok-n">ReentrantLock</span><span class="tok-w"> </span><span class="tok-n">lock</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-na">lock</span><span class="tok-p">;</span>
 <span class="tok-w">        </span><span class="tok-n">lock</span><span class="tok-p">.</span><span class="tok-na">lockInterruptibly</span><span class="tok-p">();</span>
@@ -236,9 +236,9 @@
 <span class="tok-w">            </span><span class="tok-n">lock</span><span class="tok-p">.</span><span class="tok-na">unlock</span><span class="tok-p">();</span>
 <span class="tok-w">        </span><span class="tok-p">}</span>
 <span class="tok-w">    </span><span class="tok-p">}</span>
-</code></pre></div><p>在这个方法当中调用的是锁的<code>lock.lockInterruptibly();</code>方法，当调用这个方法的时候线程是可以被<code>interrupt</code>方法中断的，然后会抛出<code>InterruptedException</code>异常。</p>
+</code></pre></div><p>在这个方法当中调用的是锁的 <code>lock.lockInterruptibly();</code> 方法，当调用这个方法的时候线程是可以被 <code>interrupt</code> 方法中断的，然后会抛出 <code>InterruptedException</code> 异常。</p>
 <h2 id="总结">总结</h2>
-<p>在本篇文章当中我们主要实现了一个乞丐版的线程池，这个线程池离JDK给我们提供的线程池还是有一点距离，JDK给我们提供给的线程池还有很多其他的参数，我们将在后续的几篇文章当中继续向JDK给我们提供的线程池靠近，直至实现一个盗版的JDK的线程池。本篇文章的代码在下面的链接当中也可以访问。</p>
+<p>在本篇文章当中我们主要实现了一个乞丐版的线程池，这个线程池离 JDK 给我们提供的线程池还是有一点距离，JDK 给我们提供给的线程池还有很多其他的参数，我们将在后续的几篇文章当中继续向 JDK 给我们提供的线程池靠近，直至实现一个盗版的 JDK 的线程池。本篇文章的代码在下面的链接当中也可以访问。</p>
 <hr />
 <p>以上就是本篇文章的所有内容了，我是<strong>LeHung</strong>，我们下期再见！！！更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：<strong>一无是处的研究僧</strong>，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>
@@ -247,7 +247,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-linux-01exit/"><span>较新</span>C语言中这么骚的退出程序的方式你知道几个？</a><a class="next" href="/posts/cscore-concurrency-16retalkingthreadpool/"><span>较旧</span>再谈线程池——深入剖析线程池的前世今生</a>    </nav>
+<a class="prev" href="/posts/cscore-linux-01exit/"><span>较新</span>C 语言中这么骚的退出程序的方式你知道几个？</a><a class="next" href="/posts/cscore-concurrency-16retalkingthreadpool/"><span>较旧</span>再谈线程池——深入剖析线程池的前世今生</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

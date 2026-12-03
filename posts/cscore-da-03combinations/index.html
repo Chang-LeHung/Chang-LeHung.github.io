@@ -7,8 +7,8 @@
 <meta name="description" content="题目介绍 给定一个候选人编号的集合 candidates 和一个目标数 target ，找出 candidates 中所有可以使数字和为 target 的组合。 candidates 中的每个数字在每个组合中只能使用 一次 。 注意：解集不能包含重复的组合。 示例： 复制 输入 : candidat">
 <meta property="og:title" content="[组合总和 II](https://leetcode.cn/problems/combination-sum-ii/)">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -88,7 +88,7 @@
 <span class="tok-o">]</span>
 </code></pre></div><h2 id="问题分析">问题分析</h2>
 <h3 id="方法一">方法一</h3>
-<p>在这道问题当中我们仍然是从一组数据当中取出数据进行组合，然后得到指定的和，但是与前面的<a href="https://mp.weixin.qq.com/s/7A8-rmw0l5Y8c8SnQ5vqwQ">组合总和</a>不同的是，在这个问题当中我们可能遇到重复的数字而且每个数字只能够使用一次。这就给我们增加了很大的困难，因为如果存在相同的数据的话我们就又可能产生数据相同的组合，比如在第二个例子当中我们产生的结果<code>[1, 2, 2]</code>其中的2就可能来自<code>candidates</code>当中不同位置的2，可以是第一个，可以是第三个，也可以是最后一个2。但是在我们的最终答案当中是不允许存在重复的组合的。当然我们可以按照正常的方式遍历，然后将得到的复合要求的结果加入到一个哈希表当中，对得到的结果进行去重处理。但是这样我们的时间和空间开销都会加大很多。</p>
+<p>在这道问题当中我们仍然是从一组数据当中取出数据进行组合，然后得到指定的和，但是与前面的<a href="https://mp.weixin.qq.com/s/7A8-rmw0l5Y8c8SnQ5vqwQ">组合总和</a>不同的是，在这个问题当中我们可能遇到重复的数字而且每个数字只能够使用一次。这就给我们增加了很大的困难，因为如果存在相同的数据的话我们就又可能产生数据相同的组合，比如在第二个例子当中我们产生的结果 <code>[1, 2, 2]</code> 其中的 2 就可能来自 <code>candidates</code> 当中不同位置的 2，可以是第一个，可以是第三个，也可以是最后一个 2。但是在我们的最终答案当中是不允许存在重复的组合的。当然我们可以按照正常的方式遍历，然后将得到的复合要求的结果加入到一个哈希表当中，对得到的结果进行去重处理。但是这样我们的时间和空间开销都会加大很多。</p>
 <p>在这个问题当中为了避免产生重复的集合，我们可以首先将这些数据进行排序，然后进行遍历，我们拿一个数据来进行举例子：<code>[1,  2 1]</code>，现在我们将这个数据进行排序得到的结果为：<code>[1, 1, 2]</code>，那么遍历的树结构如下：</p>
 <figure class="diagram svg-figure" id="figure-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2006 674" role="img"
      aria-label="对数组 [1, 1, 2] 回溯求子集的决策树：从空集合出发，逐层决定选择或不选择当前元素的 1 或 2"
@@ -184,7 +184,7 @@
     <text x="1798" y="494" text-anchor="end">选择</text>
     <text x="1822" y="494">不选择</text>
   </g>
-</svg></figure><p>上图表示<code>[1, 1, 2]</code>的遍历树，每一个数据都有选和不选两种情况，根据这种分析方式可以构造上面的解树，我们对上面的树进行分析我们可以知道，在上面的树当中有一部分子树是有重复的（重复的子树那么我们就回产生重复的结果，因此我们要删除重复的分支，也就是不进行递归求解），如下图所示：</p>
+</svg></figure><p>上图表示 <code>[1, 1, 2]</code> 的遍历树，每一个数据都有选和不选两种情况，根据这种分析方式可以构造上面的解树，我们对上面的树进行分析我们可以知道，在上面的树当中有一部分子树是有重复的（重复的子树那么我们就回产生重复的结果，因此我们要删除重复的分支，也就是不进行递归求解），如下图所示：</p>
 <figure class="diagram svg-figure" id="figure-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1996 740" role="img" aria-label="对 [1, 1, 2] 逐个元素选择或不选择的决策树，绿色方块表示重复的子树" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-backtrace16" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -288,9 +288,9 @@
     <text x="1674" y="634">[2]</text>
     <text x="1921" y="634">[]</text>
   </g>
-</svg></figure><p>我们现在来分析一下上面图中产生重复子树的原因，在一层当中选1的到第二层不选1的子树和第一层不选1而第二层选1的树产生了重复，因此我们可以在第一层不选1第二层选1的子树当中停止递归。</p>
+</svg></figure><p>我们现在来分析一下上面图中产生重复子树的原因，在一层当中选 1 的到第二层不选 1 的子树和第一层不选 1 而第二层选 1 的树产生了重复，因此我们可以在第一层不选 1 第二层选 1 的子树当中停止递归。</p>
 <p>根据上面的例子我们可以总结出来，在同一层当中，如果后面的值等于他前面一个值的话，我们就可以不去生成“选择”这个分支的子树，因为在他的前面已经生成了一颗一模一样的子树了。</p>
-<p>现在我们的问题是如何确定和上一个遍历的节点是在同一层上面。我们可以使用一个<code>used</code>数组进行确定，当我们使用一个数据之后我们将对应下标的<code>used</code>数组的值设置为<code>true</code>，当递归完成进行回溯的时候在将对应位置的<code>used</code>值设置为<code>false</code>，因此当我们遍历一个数据的时候如果他前面的一个数据的<code>used</code>值是<code>false</code>的话，那么这个节点就和前面的一个节点在同一层上面。</p>
+<p>现在我们的问题是如何确定和上一个遍历的节点是在同一层上面。我们可以使用一个 <code>used</code> 数组进行确定，当我们使用一个数据之后我们将对应下标的 <code>used</code> 数组的值设置为 <code>true</code>，当递归完成进行回溯的时候在将对应位置的 <code>used</code> 值设置为 <code>false</code>，因此当我们遍历一个数据的时候如果他前面的一个数据的 <code>used</code> 值是 <code>false</code> 的话，那么这个节点就和前面的一个节点在同一层上面。</p>
 <p>根据上面的分析我们可以写出如下的代码：</p>
 <div class="code-block" data-lang="cpp"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">Solution</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-kt">int</span><span class="tok-o">&gt;&gt;</span><span class="tok-w"> </span><span class="tok-n">ans</span><span class="tok-p">;</span>
@@ -567,8 +567,8 @@
     <text x="1053" y="1131">后续的状态也是一样的，因此他们会产生相同的结果，因此我们在</text>
     <text x="1053" y="1164">第二次遇到的时候可以跳过，因为前面已经遍历过了</text>
   </g>
-</svg></figure><p>因此和第一种方法一样，我们也需要一个<code>used</code>数组去保存数据是否被访问过，但是在这个方法当中我们还可以根据遍历时候下标去实现这一点，因此不需要<code>used</code>数组了，代码如下所示：</p>
-<h4 id="java代码">Java代码</h4>
+</svg></figure><p>因此和第一种方法一样，我们也需要一个 <code>used</code> 数组去保存数据是否被访问过，但是在这个方法当中我们还可以根据遍历时候下标去实现这一点，因此不需要 <code>used</code> 数组了，代码如下所示：</p>
+<h4 id="java-代码">Java 代码</h4>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">class</span> <span class="tok-nc">Solution</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-n">List</span><span class="tok-o">&lt;</span><span class="tok-n">List</span><span class="tok-o">&lt;</span><span class="tok-n">Integer</span><span class="tok-o">&gt;&gt;</span><span class="tok-w"> </span><span class="tok-n">res</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">ArrayList</span><span class="tok-o">&lt;&gt;</span><span class="tok-p">();</span>
 <span class="tok-w">    </span><span class="tok-kd">private</span><span class="tok-w"> </span><span class="tok-n">ArrayList</span><span class="tok-o">&lt;</span><span class="tok-n">Integer</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">path</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">ArrayList</span><span class="tok-o">&lt;&gt;</span><span class="tok-p">();</span>
@@ -600,7 +600,7 @@
 <span class="tok-w">    </span><span class="tok-p">}</span>
 
 <span class="tok-p">}</span>
-</code></pre></div><h4 id="c代码">C++代码</h4>
+</code></pre></div><h4 id="c-代码">C++ 代码</h4>
 <div class="code-block" data-lang="cpp"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">Solution</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-kt">int</span><span class="tok-o">&gt;&gt;</span><span class="tok-w"> </span><span class="tok-n">ans</span><span class="tok-p">;</span>
 <span class="tok-w">    </span><span class="tok-n">vector</span><span class="tok-o">&lt;</span><span class="tok-kt">int</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">path</span><span class="tok-p">;</span>
@@ -628,7 +628,7 @@
 <span class="tok-w">    </span><span class="tok-p">}</span>
 <span class="tok-p">};</span>
 </code></pre></div><h2 id="总结">总结</h2>
-<p>在本篇文章当中主要给大家介绍了组合问题II，这个问题如果仔细进行分析的话会发现里面还是有很多很有意思的细节的，可能需要大家仔细进行思考才能够领悟其中的精妙之处，尤其是两种方法如何处理重复数据结果的情况。</p>
+<p>在本篇文章当中主要给大家介绍了组合问题 II，这个问题如果仔细进行分析的话会发现里面还是有很多很有意思的细节的，可能需要大家仔细进行思考才能够领悟其中的精妙之处，尤其是两种方法如何处理重复数据结果的情况。</p>
 <hr />
 <p>以上就是本篇文章的所有内容了，我是<strong>LeHung</strong>，我们下期再见！！！更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：<strong>一无是处的研究僧</strong>，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>

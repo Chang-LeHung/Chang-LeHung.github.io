@@ -7,8 +7,8 @@
 <meta name="description" content="在本篇文章当中主要给大家介绍在 cpython 当中一些比较花里胡哨的魔术方法，以帮助我们自己实现比较花哨的功能，当然这其中也包含一些也非常实用的魔术方法。 深入分析 hash 方法 在 Python 中， __hash__() 方法是一种特殊方法（也称为魔术方法或双下划线方法），用于返回对象的哈希">
 <meta property="og:title" content="深入理解 python 虚拟机：花里胡哨的魔术方法">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -71,7 +71,7 @@
 <ul>
 <li>如果两个对象相等（根据 <code>__eq__()</code> 方法的定义），它们的哈希值应该相等。即，如果 <code>a == b</code> 为真，则 <code>hash(a) == hash(b)</code> 也为真，这一点非常重要，因为我们在使用集合和字典的时候，就需要保证容器当中每种对象只能够有一个，如果不满足这个条还的话，那么就可能会导致同一种对象在容器当中会存在多个。</li>
 <li>重写 <code>__hash__()</code> 方法通常需要同时重写 <code>__eq__()</code> 方法，以确保对象的相等性和哈希值的一致性。</li>
-<li>如果对象没有定义 <code>__eq__</code>方法，那么也不要定义 <code>__hash__</code>方法，因为如果遇到哈希值相等的对象时候，如果无法对两个对象进行比较的话，那么也会导致容易当中有多个相同的对象。</li>
+<li>如果对象没有定义 <code>__eq__</code> 方法，那么也不要定义 <code>__hash__</code> 方法，因为如果遇到哈希值相等的对象时候，如果无法对两个对象进行比较的话，那么也会导致容易当中有多个相同的对象。</li>
 </ul>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">random</span>
 
@@ -122,7 +122,7 @@
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-fm">__repr__</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">):</span>
         <span class="tok-k">return</span> <span class="tok-sa">f</span><span class="tok-s2">"[name=</span><span class="tok-si">{</span><span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">name</span><span class="tok-si">}</span><span class="tok-s2">, age=</span><span class="tok-si">{</span><span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">age</span><span class="tok-si">}</span><span class="tok-s2">]"</span>
 </code></pre></div><p>那么容器器当中只会有一个对象。</p>
-<p>如果我们只重写了 <code>__hash__</code>方法的时候也会造成容器当中有多个相同的对象。</p>
+<p>如果我们只重写了 <code>__hash__</code> 方法的时候也会造成容器当中有多个相同的对象。</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">Person</span><span class="tok-p">:</span>
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-fm">__init__</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">,</span> <span class="tok-n">name</span><span class="tok-p">,</span> <span class="tok-n">age</span><span class="tok-p">):</span>
         <span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">name</span> <span class="tok-o">=</span> <span class="tok-n">name</span>
@@ -162,8 +162,8 @@
 <span class="tok-k">else</span><span class="tok-p">:</span>
     <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-s2">"The list is empty."</span><span class="tok-p">)</span>
 </code></pre></div><h2 id="对象的属性访问">对象的属性访问</h2>
-<p>在Python中，我们可以通过一些特殊方法来定制属性访问的行为。本文将深入介绍这些特殊方法，包括<code>__getitem__()</code>、<code>__setitem__()</code>、<code>__delitem__()</code>和<code>__getattr__()</code>方法，以帮助更好地理解属性访问的机制和应用场景。</p>
-<p><code>__getitem__()</code>方法是用于索引操作的特殊方法。当我们通过索引访问对象的属性时，Python会自动调用该方法，并传入索引值作为参数。我们可以在该方法中实现对属性的获取操作，并返回相应的值。</p>
+<p>在 Python 中，我们可以通过一些特殊方法来定制属性访问的行为。本文将深入介绍这些特殊方法，包括 <code>__getitem__()</code>、<code>__setitem__()</code>、<code>__delitem__()</code> 和 <code>__getattr__()</code> 方法，以帮助更好地理解属性访问的机制和应用场景。</p>
+<p><code>__getitem__()</code> 方法是用于索引操作的特殊方法。当我们通过索引访问对象的属性时，Python 会自动调用该方法，并传入索引值作为参数。我们可以在该方法中实现对属性的获取操作，并返回相应的值。</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">MyList</span><span class="tok-p">:</span>
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-fm">__init__</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">):</span>
         <span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">data</span> <span class="tok-o">=</span> <span class="tok-p">[]</span>
@@ -175,8 +175,8 @@
 <span class="tok-n">my_list</span><span class="tok-o">.</span><span class="tok-n">data</span> <span class="tok-o">=</span> <span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">,</span> <span class="tok-mi">2</span><span class="tok-p">,</span> <span class="tok-mi">3</span><span class="tok-p">]</span>
 
 <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-n">my_list</span><span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">])</span>  <span class="tok-c1"># 输出: 2</span>
-</code></pre></div><p>在上面的例子中，我们定义了一个名为MyList的类，它具有一个属性data，该属性是一个列表。通过重写__getitem__()方法，我们使得可以通过索引来访问MyList对象的data属性。当我们使用my_list[1]的形式进行索引操作时，Python会自动调用__getitem__()方法，并将索引值1作为参数传递给该方法。</p>
-<p><code>__setitem__()</code>方法用于属性的设置操作，即通过索引为对象的属性赋值。当我们使用索引操作并赋值给对象的属性时，Python会自动调用<code>__setitem__()</code>方法，并传入索引值和赋值的值作为参数。</p>
+</code></pre></div><p>在上面的例子中，我们定义了一个名为 MyList 的类，它具有一个属性 data，该属性是一个列表。通过重写__getitem__() 方法，我们使得可以通过索引来访问 MyList 对象的 data 属性。当我们使用 my_list[1]的形式进行索引操作时，Python 会自动调用__getitem__() 方法，并将索引值 1 作为参数传递给该方法。</p>
+<p><code>__setitem__()</code> 方法用于属性的设置操作，即通过索引为对象的属性赋值。当我们使用索引操作并赋值给对象的属性时，Python 会自动调用 <code>__setitem__()</code> 方法，并传入索引值和赋值的值作为参数。</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">MyList</span><span class="tok-p">:</span>
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-fm">__init__</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">):</span>
         <span class="tok-bp">self</span><span class="tok-o">.</span><span class="tok-n">data</span> <span class="tok-o">=</span> <span class="tok-p">[</span><span class="tok-mi">0</span> <span class="tok-k">for</span> <span class="tok-n">i</span> <span class="tok-ow">in</span> <span class="tok-nb">range</span><span class="tok-p">(</span><span class="tok-mi">2</span><span class="tok-p">)]</span>
@@ -191,8 +191,8 @@
 <span class="tok-n">my_list</span><span class="tok-p">[</span><span class="tok-mi">1</span><span class="tok-p">]</span> <span class="tok-o">=</span> <span class="tok-mi">2</span>
 
 <span class="tok-nb">print</span><span class="tok-p">(</span><span class="tok-n">my_list</span><span class="tok-o">.</span><span class="tok-n">data</span><span class="tok-p">)</span>  <span class="tok-c1"># 输出: [1, 2]</span>
-</code></pre></div><p>在上述示例中，我们重写了<code>__setitem__()</code>方法来实现对对象属性的设置操作。当我们执行my_list[0] = 1和my_list[1] = 2的赋值操作时，Python会自动调用<code>__setitem__()</code>方法，并将索引值和赋值的值传递给该方法。在<code>__setitem__()</code>方法中，我们将值赋给了对象的data属性的相应索引位置。</p>
-<p><code>__delitem__()</code>方法用于删除对象属性的特殊方法。当我们使用del语句删除对象属性时，Python会自动调用<code>__delitem__()</code>方法，并传入要删除的属性的索引值作为参数。</p>
+</code></pre></div><p>在上述示例中，我们重写了 <code>__setitem__()</code> 方法来实现对对象属性的设置操作。当我们执行 my_list[0] = 1 和 my_list[1] = 2 的赋值操作时，Python 会自动调用 <code>__setitem__()</code> 方法，并将索引值和赋值的值传递给该方法。在 <code>__setitem__()</code> 方法中，我们将值赋给了对象的 data 属性的相应索引位置。</p>
+<p><code>__delitem__()</code> 方法用于删除对象属性的特殊方法。当我们使用 del 语句删除对象属性时，Python 会自动调用 <code>__delitem__()</code> 方法，并传入要删除的属性的索引值作为参数。</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">MyDict</span><span class="tok-p">:</span>
     
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-fm">__init__</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">):</span>
@@ -255,7 +255,7 @@ Attribute<span class="tok-w"> </span>nonexistent_attribute<span class="tok-w"> <
 None
 </code></pre></div><p>首先，我们访问存在的属性 <code>attribute</code>，此时 <code>__getattribute__</code> 方法被调用，并打印出属性名称 &quot;attribute&quot;，然后返回属性的实际值 &quot;Hello, world!&quot;。接着，我们尝试访问不存在的属性 <code>nonexistent_attribute</code>，由于 <code>__getattribute__</code> 方法无法找到该属性，因此会调用 <code>__getattr__</code> 方法，并打印出属性名称 &quot;nonexistent_attribute&quot; 以及未找到属性的提示信息，然后返回 <code>None</code>。</p>
 <h2 id="上下文管理器">上下文管理器</h2>
-<p>当我们需要在特定的代码块执行前后进行一些操作时，上下文管理器是一种非常有用的工具。上下文管理器可以确保资源的正确分配和释放，无论代码块是否出现异常。在Python中，我们可以通过实现 <code>__enter__</code> 和 <code>__exit__</code> 方法来创建自定义的上下文管理器。</p>
+<p>当我们需要在特定的代码块执行前后进行一些操作时，上下文管理器是一种非常有用的工具。上下文管理器可以确保资源的正确分配和释放，无论代码块是否出现异常。在 Python 中，我们可以通过实现 <code>__enter__</code> 和 <code>__exit__</code> 方法来创建自定义的上下文管理器。</p>
 <p>下面是一个简单的上下文管理器示例，展示了如何使用 <code>object.__enter__</code> 和 <code>object.__exit__</code> 方法来创建一个文件操作的上下文管理器：</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-k">class</span><span class="tok-w"> </span><span class="tok-nc">FileContextManager</span><span class="tok-p">:</span>
     <span class="tok-k">def</span><span class="tok-w"> </span><span class="tok-fm">__init__</span><span class="tok-p">(</span><span class="tok-bp">self</span><span class="tok-p">,</span> <span class="tok-n">filename</span><span class="tok-p">,</span> <span class="tok-n">mode</span><span class="tok-p">):</span>
@@ -297,7 +297,7 @@ None
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cpython-obsy-07super/"><span>较新</span>深入理解Python虚拟机：super的超级魔法</a><a class="next" href="/posts/cpython-obsy-05magicmethod/"><span>较旧</span>魔术方法之数学计算</a>    </nav>
+<a class="prev" href="/posts/cpython-obsy-07super/"><span>较新</span>深入理解 Python 虚拟机：super 的超级魔法</a><a class="next" href="/posts/cpython-obsy-05magicmethod/"><span>较旧</span>魔术方法之数学计算</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

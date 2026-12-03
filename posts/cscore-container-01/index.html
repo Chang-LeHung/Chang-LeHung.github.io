@@ -7,8 +7,8 @@
 <meta name="description" content="在谈链表之前，我们先谈谈我们平常编程会遇到的很常见的一个问题。如果在编程的时候，某个变量在后续编程中仍需使用，我们可以用一个局部变量来保存该值，除此之外一个更加常用的方法就是使用容器了。 那什么是 容器 呢？从字面上来说就是用来装某个东西的，比如我们的杯子，就是容器。在程序设计当中我们最常见的容器就">
 <meta property="og:title" content="链表设计与实现">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -67,12 +67,12 @@
       <p>在谈链表之前，我们先谈谈我们平常编程会遇到的很常见的一个问题。如果在编程的时候，某个变量在后续编程中仍需使用，我们可以用一个局部变量来保存该值，除此之外一个更加常用的方法就是使用容器了。</p>
 <p>那什么是<strong>容器</strong>呢？从字面上来说就是用来装某个东西的，比如我们的杯子，就是容器。在程序设计当中我们最常见的容器就是数组了，他可以存我们想保存的东西。在编程当中我们最常见的容器如下：</p>
 <ul>
-<li>在Python当中有列表、字典、元组、集合等等。</li>
-<li>在Java当中常见的容器有 <code>ArrayList</code>、<code>LinkedList</code>、<code>HashMap</code>、<code>HashSet</code>等等。</li>
-<li>在C++当中有<code>vector</code>、<code>list</code>、<code>unordered_map</code>、<code>unordered_set</code>等等。</li>
+<li>在 Python 当中有列表、字典、元组、集合等等。</li>
+<li>在 Java 当中常见的容器有 <code>ArrayList</code>、<code>LinkedList</code>、<code>HashMap</code>、<code>HashSet</code> 等等。</li>
+<li>在 C++ 当中有 <code>vector</code>、<code>list</code>、<code>unordered_map</code>、<code>unordered_set</code> 等等。</li>
 </ul>
-<p>今天要谈到的链表在Java的<code>LinkedList</code>和C++的<code>list</code>当中就有使用到。</p>
-<p>那什么是链表呢？链表是由一个一个的节点组成的，每个节点包含两个字段，其中一个字段data表示真实需要表示的数据，另外一个字段next表示指向下一个节点的指针（如果不了解指针也没有关系，就将其当做一个普通的变量既可，不影响我们的理解），data和next两者一起组成链表当中的节点(Node)。</p>
+<p>今天要谈到的链表在 Java 的 <code>LinkedList</code> 和 C++ 的 <code>list</code> 当中就有使用到。</p>
+<p>那什么是链表呢？链表是由一个一个的节点组成的，每个节点包含两个字段，其中一个字段 data 表示真实需要表示的数据，另外一个字段 next 表示指向下一个节点的指针（如果不了解指针也没有关系，就将其当做一个普通的变量既可，不影响我们的理解），data 和 next 两者一起组成链表当中的节点(Node)。</p>
 <figure class="diagram svg-figure" id="figure-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 118" role="img" aria-label="五个单链表结点由 next 指针依次向右相连，最后一个结点之后箭头指向空" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-01-08-2" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -117,8 +117,8 @@
   <path d="M527,85.5 L619,85.5" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-01-08-2)"/>
   <path d="M701,85.5 L793,85.5" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-01-08-2)"/>
   <path d="M875,85.5 L925,85.5" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-01-08-2)"/>
-</svg></figure><p>其中<code>data</code>表示链表当中存储的真实的数据，而<code>next</code>表示指向下一个节点的指针（如果不了解指针也没有关系，就将其当做一个普通的变量既可，不影响我们的理解），<code>data</code>和<code>next</code>两者一起组成链表当中的节点(Node)。</p>
-<p><code>Java</code>代码：</p>
+</svg></figure><p>其中 <code>data</code> 表示链表当中存储的真实的数据，而 <code>next</code> 表示指向下一个节点的指针（如果不了解指针也没有关系，就将其当做一个普通的变量既可，不影响我们的理解），<code>data</code> 和 <code>next</code> 两者一起组成链表当中的节点(Node)。</p>
+<p><code>Java</code> 代码：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">class</span> <span class="tok-nc">Node</span><span class="tok-o">&lt;</span><span class="tok-n">E</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">    </span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-n">item</span><span class="tok-p">;</span>
 <span class="tok-w">    </span><span class="tok-n">Node</span><span class="tok-o">&lt;</span><span class="tok-n">E</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-n">next</span><span class="tok-p">;</span>
@@ -128,7 +128,7 @@
 <span class="tok-w">    </span><span class="tok-p">}</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 </code></pre></div><h3 id="单链表">单链表</h3>
-<p>所谓单链表就是只有一个指向其他节点的变量，比如下图当中只有一个next变量指向其他同样的节点。</p>
+<p>所谓单链表就是只有一个指向其他节点的变量，比如下图当中只有一个 next 变量指向其他同样的节点。</p>
 <figure class="diagram svg-figure" id="figure-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 118" role="img" aria-label="五个单链表结点由 next 指针依次向右相连，最后一个结点之后箭头指向空" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-01-08" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -174,7 +174,7 @@
   <path d="M701,85.5 L793,85.5" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-01-08)"/>
   <path d="M875,85.5 L925,85.5" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-01-08)"/>
 </svg></figure><h3 id="双向链表">双向链表</h3>
-<p>双向链表和单链表的区别就是他的指向有两个方向，而单链表只有一个方向，在双向链表的节点当中会有两个指向其他同样节点的变量，一个指向前一个节点，一个指向后一个节点，对应下图prev指向前一个节点，next指向后一个节点。</p>
+<p>双向链表和单链表的区别就是他的指向有两个方向，而单链表只有一个方向，在双向链表的节点当中会有两个指向其他同样节点的变量，一个指向前一个节点，一个指向后一个节点，对应下图 prev 指向前一个节点，next 指向后一个节点。</p>
 <figure class="diagram svg-figure" id="figure-3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 187" role="img" aria-label="四个双向链表结点，每个结点由 data、prev、next 三格组成，prev 指针向左、next 指针向右连成链" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-01-01" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -274,7 +274,7 @@
 
   <!-- 尾结点绕回第一个结点 -->
   <path d="M908,76.5 H938 V139 H100 V76.5 H129" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-01-09)"/>
-</svg></figure><p>双向循环链表，第一个节点（头结点）的prev指向最后一个节点（尾节点），尾节点的next指向头结点：</p>
+</svg></figure><p>双向循环链表，第一个节点（头结点）的 prev 指向最后一个节点（尾节点），尾节点的 next 指向头结点：</p>
 <figure class="diagram svg-figure" id="figure-5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 916 255" role="img" aria-label="四个双向链表结点，prev 指针依次向左、next 指针依次向右，首尾通过上下两条绕行线连成循环" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-01-10" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -333,7 +333,7 @@
   <path d="M786,151.5 H816.5 V222.5 H153.5 V151.5 H183"
         fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow-01-10)"/>
 </svg></figure><h3 id="静态链表">静态链表</h3>
-<p>我们前面所提到的链表中的节点除了数据域（data）还有一个变量指向其他的节点，节点与节点之间的内存地址是不连续的，而静态链表和前面提到的链表不一样，它是使用<strong>数组</strong>来实现链表，只是将next变成一个<code>int</code>类型的数据，表示下一跳数据的下标，比如下图当中所表示的那样（其中-1表示链表的结尾，因为next域存储的是下一个节点的下标，下标肯定大于等于0，因此可以使用-1表示链表的结尾）：</p>
+<p>我们前面所提到的链表中的节点除了数据域（data）还有一个变量指向其他的节点，节点与节点之间的内存地址是不连续的，而静态链表和前面提到的链表不一样，它是使用<strong>数组</strong>来实现链表，只是将 next 变成一个 <code>int</code> 类型的数据，表示下一跳数据的下标，比如下图当中所表示的那样（其中-1 表示链表的结尾，因为 next 域存储的是下一个节点的下标，下标肯定大于等于 0，因此可以使用-1 表示链表的结尾）：</p>
 <figure class="diagram svg-figure" id="figure-6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 357" role="img" aria-label="静态链表的结构表格，下标、数据域、next域三列共五行，四条不同颜色的虚线分别把 next 域的值指向对应下标的数据" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-01-12k" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -422,7 +422,7 @@
   <!-- 虚线：下标 4 的 next = 1 -->
   <path d="M378,302 V325 Q378,335 388,335 H550 Q560,335 560,325 V155 Q560,145 550,145 H429"
         fill="none" stroke="#3333ff" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow-01-12b)"/>
-</svg></figure><p>在上图当中对应的链表如下（通过分析上图当中next域的指向分析得到下图）：</p>
+</svg></figure><p>在上图当中对应的链表如下（通过分析上图当中 next 域的指向分析得到下图）：</p>
 <figure class="diagram svg-figure" id="figure-7"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1106 127" role="img" aria-label="静态链表的五个结点，每个结点由 data 和 next 值两格组成，next 值用箭头指向下一个结点" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-01-13" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -492,7 +492,7 @@
 <p>回答这个问题之前，首先需要搞清楚我们面临什么样的需求：</p>
 <ul>
 <li>我们需要有一个容器可以保存我们的数据</li>
-<li>我们的数据有一定的顺序性，比如我们现在容器当中的数据个数是10个，我们想在下标为3的地方插入一个数据</li>
+<li>我们的数据有一定的顺序性，比如我们现在容器当中的数据个数是 10 个，我们想在下标为 3 的地方插入一个数据</li>
 </ul>
 <figure class="diagram svg-figure" id="figure-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 863 211" role="img" aria-label="一个下标 0 到 9 的数组，红色箭头从黄色 data 方框指向下标 3 的位置" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
@@ -532,9 +532,9 @@
   <!-- data 方框 -->
   <rect x="271" y="157" width="81" height="38" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
   <text x="311" y="183" font-size="16" fill="#1a1a1a" text-anchor="middle">data</text>
-</svg></figure><p>​	在数组长度够的情况下，我们需要将下标2之后的数据往后搬一个位置然后将新的数据放到下标为3的位置，这种插入的时间复杂度为 O(n)，至于为什么是O(n)我们在谈ArrayList时我们再进行证明。</p>
+</svg></figure><p>​	在数组长度够的情况下，我们需要将下标 2 之后的数据往后搬一个位置然后将新的数据放到下标为 3 的位置，这种插入的时间复杂度为 O(n)，至于为什么是 O(n) 我们在谈 ArrayList 时我们再进行证明。</p>
 <ul>
-<li>但是如果我们采用的是链表的方法的话，我们的时间复杂度可以做到O(1)。</li>
+<li>但是如果我们采用的是链表的方法的话，我们的时间复杂度可以做到 O(1)。</li>
 </ul>
 <p>​	```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1118 262" role="img" aria-label="一行四个单链表结点向右相连，红色箭头从下方独立的 data/next 结点指向第三个结点后面的指针" style="display:block; margin:1.2em auto; max-width:580px">
@@ -719,7 +719,7 @@
 <text x="718" y="380" font-size="20" fill="#ffffff" text-anchor="middle">7</text>
 <text x="799" y="380" font-size="20" fill="#ffffff" text-anchor="middle">8</text>
 <text x="880" y="380" font-size="20" fill="#000000" text-anchor="middle">9</text>
-</svg></figure><p>但是如果我们使用的是链表的话我们也只需要简单移动链表即可，比如要删除节点N，只需要将节点N的上一个节点的next指向节点N的下一个节点即可，同时将节点N的next设置为空。</p>
+</svg></figure><p>但是如果我们使用的是链表的话我们也只需要简单移动链表即可，比如要删除节点 N，只需要将节点 N 的上一个节点的 next 指向节点 N 的下一个节点即可，同时将节点 N 的 next 设置为空。</p>
 <figure class="diagram svg-figure" id="figure-10"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1026 318" role="img" aria-label="链表中第 3 个结点的 next 用红色箭头指向第 4 个结点，同时两条被红色叉号划掉的曲线从该结点绕到下方游离结点再绕回第 4 个结点" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
 <defs>
   <marker id="arrow-01-07" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -794,9 +794,9 @@
 <path d="M558,144 L538,168" fill="none" stroke="#ff0000" stroke-width="4.5" stroke-linecap="round"/>
 <path d="M680,240 L696,260" fill="none" stroke="#ff0000" stroke-width="4.5" stroke-linecap="round"/>
 <path d="M696,240 L680,260" fill="none" stroke="#ff0000" stroke-width="4.5" stroke-linecap="round"/>
-</svg></figure><p>​	因为我们在操作的时候只需要调整一下next指针的指向即可，这个操作的时间复杂度是常数级别的，因此时间复杂度为O(1)。</p>
+</svg></figure><p>​	因为我们在操作的时候只需要调整一下 next 指针的指向即可，这个操作的时间复杂度是常数级别的，因此时间复杂度为 O(1)。</p>
 <p>​	根据上面所谈到的内容，可以发现链表在这种需要频繁插入和删除的场景很适合。</p>
-<h3 id="java代码实现双向链表">Java代码实现双向链表</h3>
+<h3 id="java-代码实现双向链表">Java 代码实现双向链表</h3>
 <h4 id="需求分析">需求分析</h4>
 <p>在正式实现双向链表之前我们首先分析一下我们的需求：</p>
 <ul>
@@ -804,7 +804,7 @@
 <p>需要有一个方法判断链表里面是否有数据，也就是链表是否为空。</p>
 </li>
 <li>
-<p>需要有一个方法判断链表里面是否包含某个数据，这个包含的意思表示是否存在一个数据和当前的数据一样，并不是内存地址一致，相当于Java当中的equals方法。</p>
+<p>需要有一个方法判断链表里面是否包含某个数据，这个包含的意思表示是否存在一个数据和当前的数据一样，并不是内存地址一致，相当于 Java 当中的 equals 方法。</p>
 </li>
 <li>
 <p>需要有一个方法往链表当中添加数据</p>
@@ -985,7 +985,7 @@
 <span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 </code></pre></div><ul>
-<li>toString方法重写</li>
+<li>toString 方法重写</li>
 </ul>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-w">  </span><span class="tok-nd">@Override</span>
 <span class="tok-w">  </span><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-n">String</span><span class="tok-w"> </span><span class="tok-nf">toString</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -1247,12 +1247,12 @@ true
 <span class="tok-p">}</span>
 </code></pre></div><p>关注公众号：一无是处的研究僧，了解更多计算机知识</p>
 <p><img src="https://img2022.cnblogs.com/blog/2519003/202207/2519003-20220703200459566-1837431658.jpg" alt="" loading="lazy" /></p>
-<p>下期我们仔细分析<code>JDK</code>内部<code>LinkedList</code>具体实现，我是LeHung，我们下期再见！！！</p>
+<p>下期我们仔细分析 <code>JDK</code> 内部 <code>LinkedList</code> 具体实现，我是 LeHung，我们下期再见！！！</p>
 
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/linkedlist-source/"><span>较新</span>LinkedList源码深度剖析</a><a class="next" href="/posts/linked-list-design/"><span>较旧</span>链表设计与实现</a>    </nav>
+<a class="prev" href="/posts/linkedlist-source/"><span>较新</span>LinkedList 源码深度剖析</a><a class="next" href="/posts/linked-list-design/"><span>较旧</span>链表设计与实现</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>
@@ -1284,7 +1284,7 @@ true
       <li class="toc-l3"><a href="#循环链表">循环链表</a></li>
       <li class="toc-l3"><a href="#静态链表">静态链表</a></li>
       <li class="toc-l3"><a href="#为什么需要链表">为什么需要链表？</a></li>
-      <li class="toc-l3"><a href="#java代码实现双向链表">Java代码实现双向链表</a></li>
+      <li class="toc-l3"><a href="#java-代码实现双向链表">Java 代码实现双向链表</a></li>
     </ol>
   </aside>
 </article>

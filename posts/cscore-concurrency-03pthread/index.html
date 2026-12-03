@@ -7,8 +7,8 @@
 <meta name="description" content="基本介绍 线程取消机制是 pthread 给我们提供的一种用于取消线程执行的一种机制，这种机制是在线程内部实现的，仅仅能够在共享内存的多线程程序当中使用。 基本使用 复制 #include &lt;stdio.h&gt; #include &lt;pthread.h&gt; #include &lt;assert.h&gt; #inc">
 <meta property="og:title" content="Pthread 并发编程（三）——深入理解线程取消机制">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -457,7 +457,7 @@ in handler1 i1 = 1
 in handler2 i2 = 2
 in handler1 i1 = 1
 </code></pre></div><p>从上面程序的输出结果来看确实 clean-up handler 被逆序调用了。</p>
-<h3 id="pthread_cancel与-clean-up-handler">pthread_cancel与 clean-up handler</h3>
+<h3 id="pthread_cancel-与-clean-up-handler">pthread_cancel 与 clean-up handler</h3>
 <p>在前面的内容当中我们提到了，如果线程调用 pthread_cancel 函数进行退出，clean-up handlers 将会倒序依次执行。我们使用下面的程序可以验证这一点：</p>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;stdio.h&gt;</span>
 <span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;pthread.h&gt;</span>
@@ -722,7 +722,7 @@ thread2 was canceled
       <li class="toc-l2"><a href="#clean-up-handlers">clean-up handlers</a></li>
       <li class="toc-l3"><a href="#clean-up-handlers-接口">clean-up handlers 接口</a></li>
       <li class="toc-l3"><a href="#pthread_exit-与-clean-up-handler">pthread_exit 与 clean-up handler</a></li>
-      <li class="toc-l3"><a href="#pthread_cancel与-clean-up-handler">pthread_cancel与 clean-up handler</a></li>
+      <li class="toc-l3"><a href="#pthread_cancel-与-clean-up-handler">pthread_cancel 与 clean-up handler</a></li>
       <li class="toc-l2"><a href="#线程私有数据thread-local">线程私有数据（thread local）</a></li>
       <li class="toc-l2"><a href="#总结">总结</a></li>
     </ol>

@@ -7,8 +7,8 @@
 <meta name="description" content="OMP_CANCELLATION，在 OpenMP 规范 4.5 当中规定了取消机制，我们可以使用这个环境变量去设置是否启动取消机制，如果这个值等于 TRUE 那么就是开启线程取消机制，如果这个值等于 FALSE 那么就是关闭取消机制。 复制 #include &lt;stdio.h&gt; #include ">
 <meta property="og:title" content="OpenMP 环境变量使用总结">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -124,7 +124,7 @@ OPENMP<span class="tok-w"> </span>DISPLAY<span class="tok-w"> </span>ENVIRONMENT
 OPENMP<span class="tok-w"> </span>DISPLAY<span class="tok-w"> </span>ENVIRONMENT<span class="tok-w"> </span>END
 <span class="tok-nv">data</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-m">0</span>
 </code></pre></div><ul>
-<li>OMP_DYNAMIC，如果将这个环境变量设置为true，OpenMP实现可以调整用于执行并行区域的线程数，以优化系统资源的使用。与这个环境变量相关的一共有两个函数：</li>
+<li>OMP_DYNAMIC，如果将这个环境变量设置为 true，OpenMP 实现可以调整用于执行并行区域的线程数，以优化系统资源的使用。与这个环境变量相关的一共有两个函数：</li>
 </ul>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">omp_set_dynamic</span><span class="tok-p">(</span><span class="tok-kt">int</span><span class="tok-p">);</span>
 <span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-nf">omp_get_dynamic</span><span class="tok-p">(</span><span class="tok-kt">void</span><span class="tok-p">);</span>
@@ -148,7 +148,7 @@ OPENMP<span class="tok-w"> </span>DISPLAY<span class="tok-w"> </span>ENVIRONMENT
 </code></pre></div><p>上面的代码如果我们没有设置 OMP_DYNAMIC=TRUE 或者没有使用 omp_set_dynamic(1) 去启动态调整的话，那么上面的 printf 语句会被执行 33 次，但是如果你进行了设置，也就是启动了动态调整线程的个数的话，那么创建的线程个数就是 min(33, num_processors) ，后者是你的机器的处理器的个数，比如如果处理器的核的个数是 16 那么就只会有 16 个线程执行并行域当中的代码。</p>
 <ul>
 <li>OMP_NESTED，这个表示是否开启并行域的嵌套模式，这个环境变量要么是 <code>TRUE</code> 或者 <code>FALSE</code> ，如果这个环境变量的值为 <code>TRUE</code> 那么能够嵌套的最大的并行域的数量受到环境变量 OMP_MAX_ACTIVE_LEVELS 的限制，与这个环境变量相关的一个动态库函数为 <code>void omp_set_nested(int nested);</code> ，表示是否开启嵌套的并行域。</li>
-<li>OMP_NUM_THREADS，这个表示设置并行域的线程个数，与这个环境变量相关的有 num_threads 这个子句和动态库函数 <code>void omp_set_num_threads(int num_threads);</code>也是相关的。他们的优先级为：num_threads &gt; omp_set_num_threads &gt; OMP_NUM_THREADS。这个环境变量的值必须是一个大于 0 的整数，关于他们的优先级你可以认为离并行域越远的就优先级越低，反之越高。</li>
+<li>OMP_NUM_THREADS，这个表示设置并行域的线程个数，与这个环境变量相关的有 num_threads 这个子句和动态库函数 <code>void omp_set_num_threads(int num_threads);</code> 也是相关的。他们的优先级为：num_threads &gt; omp_set_num_threads &gt; OMP_NUM_THREADS。这个环境变量的值必须是一个大于 0 的整数，关于他们的优先级你可以认为离并行域越远的就优先级越低，反之越高。</li>
 <li>OMP_STACKSIZE，这个环境变量的主要作用就是设置一个线程的栈空间的大小。</li>
 <li>OMP_WAIT_POLICY，这个参数的主要作用就是控制当线程没有拿到锁的时候是自旋获取锁还是进入内核被挂起。这个参数主要有两个值，active 或者 passive。
 <ul>
@@ -208,7 +208,7 @@ KiB<span class="tok-w"> </span>Swap:<span class="tok-w"> </span><span class="tok
 <li>如果 OMP_WAIT_POLICY 也是未定义的话，那么这个自旋次数将会被设置成 300,000 。</li>
 <li>OMP_WAIT_POLICY=ACTIVE，那么自旋的次数是 300 亿次。</li>
 </ul>
-<p>另外如果 OpenMP 的线程的个数大于可用的 CPU 的核心的个数的时候，1000 和 100 次就是 GOMP_SPINCOUNT 的值，对应OMP_WAIT_POLICY=ACTIVE 和 OMP_WAIT_POLICY 没有定义。</p>
+<p>另外如果 OpenMP 的线程的个数大于可用的 CPU 的核心的个数的时候，1000 和 100 次就是 GOMP_SPINCOUNT 的值，对应 OMP_WAIT_POLICY=ACTIVE 和 OMP_WAIT_POLICY 没有定义。</p>
 </li>
 <li>
 <p>OMP_MAX_TASK_PRIORITY，这个是设置 OpenMP 任务的优先级的最大值，这个值应该是一个大于等于 0 的值，如果没有定义，默认优先级的值就是 0 。</p>
@@ -217,7 +217,7 @@ KiB<span class="tok-w"> </span>Swap:<span class="tok-w"> </span><span class="tok
 <p>OMP_MAX_ACTIVE_LEVELS，这个参数的主要作用是设置最大的嵌套的并行域的个数。</p>
 </li>
 <li>
-<p>GOMP_CPU_AFFINITY，这个环境变量的作用就是将线程绑定到特定的 CPU 核心上。该变量应包含以空格分隔或逗号分隔的CPU列表。此列表可能包含不同类型的条目：任意顺序的单个CPU编号、CPU范围（M-N）或具有一定步长的范围（M-N:S）。CPU编号从零开始。例如，GOMP_CPU_AFFINITY=“0 3 1-2 4-15:2”将分别将初始线程绑定到CPU 0，第二个绑定到CPU 3，第三个绑定到CPU1，第四个绑定到CPU 2，第五个绑定到CPU 4，第六个到第十个绑定到ccu 6、8、10、12和14，然后从列表的开头开始重新分配。GOMP_CPU_AFFINITY=0将所有线程绑定到CPU 0。</p>
+<p>GOMP_CPU_AFFINITY，这个环境变量的作用就是将线程绑定到特定的 CPU 核心上。该变量应包含以空格分隔或逗号分隔的 CPU 列表。此列表可能包含不同类型的条目：任意顺序的单个 CPU 编号、CPU 范围（M-N）或具有一定步长的范围（M-N:S）。CPU 编号从零开始。例如，GOMP_CPU_AFFINITY=“0 3 1-2 4-15:2”将分别将初始线程绑定到 CPU 0，第二个绑定到 CPU 3，第三个绑定到 CPU1，第四个绑定到 CPU 2，第五个绑定到 CPU 4，第六个到第十个绑定到 ccu 6、8、10、12 和 14，然后从列表的开头开始重新分配。GOMP_CPU_AFFINITY=0 将所有线程绑定到 CPU 0。</p>
 </li>
 </ul>
 <p>我们现在来使用一个例子查看环境变量的使用。我们的测试程序如下：</p>

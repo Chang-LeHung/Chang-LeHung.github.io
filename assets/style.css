@@ -70,14 +70,19 @@
 
 /* generated from [fonts] in site.toml */
 :root {
-  --font-body: "Seaford", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Palatino", "Source Serif Pro", serif;
-  --font-code: "Courier", "Courier New", "Menlo", "Consolas", monospace;
+  --font-body: "Kalam", "Seaford", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Palatino", "Source Serif Pro", serif;
+  --font-code: "Inconsolata", "JetBrains Mono", "Inconsolata", "SF Mono", "Menlo", "Consolas", ui-monospace, monospace;
   --font-algo: "Seaford", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Palatino", serif;
 }
-@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordRg.woff2?v=6d273c6a"); font-weight: 400; font-style: normal; font-display: optional; }
-@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordMed.woff2?v=de248fb6"); font-weight: 700; font-style: normal; font-display: optional; }
-@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordRgIt.woff2?v=12fcdb56"); font-weight: 400; font-style: italic; font-display: optional; }
-@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordMedIt.woff2?v=5f7c7883"); font-weight: 700; font-style: italic; font-display: optional; }
+@font-face { font-family: "Kalam"; src: url("/assets/fonts/Kalam-Regular.woff2?v=31080612"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kalam"; src: url("/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono-Regular.woff2?v=340e696a"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono-Regular.woff2?v=340e696a"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono-Italic.woff2?v=8d51f48f"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordRg.woff2?v=6d273c6a"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordMed.woff2?v=de248fb6"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordRgIt.woff2?v=12fcdb56"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Seaford"; src: url("/assets/fonts/SeafordMedIt.woff2?v=5f7c7883"); font-weight: 700; font-style: italic; font-display: swap; }
 
 /* ============================================================================
    style.css — one stylesheet, read top to bottom.

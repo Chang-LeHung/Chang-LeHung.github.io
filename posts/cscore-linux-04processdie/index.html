@@ -7,8 +7,8 @@
 <meta name="description" content="前言 在本篇文章当中主要给大家介绍父子进程之间的关系，以及他们之间的交互以及可能造成的状态，帮助大家深入理解父子进程之间的关系，以及他们之间的交互。 僵尸进程和孤儿进程 僵尸进程 在 Unix 操作系统和类 Unix 操作系统当中，当子进程退出的时候，父进程可以从子进程当中获取子进程的退出信息，因此">
 <meta property="og:title" content="进程最后的遗言">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -85,7 +85,7 @@
 <span class="tok-w">  </span><span class="tok-n">printf</span><span class="tok-p">(</span><span class="tok-s">"child process pid = %d</span><span class="tok-se">\n</span><span class="tok-s">"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-n">getpid</span><span class="tok-p">());</span>
 <span class="tok-w">  </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-mi">0</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>上面C语言对应的python代码如下：</p>
+</code></pre></div><p>上面 C 语言对应的 python 代码如下：</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">os</span>
 
 <span class="tok-k">if</span> <span class="tok-vm">__name__</span> <span class="tok-o">==</span> <span class="tok-s2">"__main__"</span><span class="tok-p">:</span>
@@ -111,7 +111,7 @@
 <tbody>
 <tr>
 <td>D</td>
-<td>表示不能够被中断的睡眠操作，比如说IO操作</td>
+<td>表示不能够被中断的睡眠操作，比如说 IO 操作</td>
 </tr>
 <tr>
 <td>I</td>
@@ -131,7 +131,7 @@
 </tr>
 <tr>
 <td>t</td>
-<td>被调试或者tracing中</td>
+<td>被调试或者 tracing 中</td>
 </tr>
 <tr>
 <td>Z</td>
@@ -165,7 +165,7 @@
 </table>
 <p>大家可以根据上表当中的内容对应一下程序的状态，就发现子进程目前处于僵尸状态。</p>
 <h3 id="孤儿进程">孤儿进程</h3>
-<p>孤儿进程：当一个进程还在执行，但是他的父进程已经退出了，那么这个进程就变成了一个孤儿进程，然后他会被 init 进程（进程ID=1）&quot;收养&quot;，然后 init 进程会调用 wait 系统调用回收这个进程的资源。</p>
+<p>孤儿进程：当一个进程还在执行，但是他的父进程已经退出了，那么这个进程就变成了一个孤儿进程，然后他会被 init 进程（进程 ID=1）&quot;收养&quot;，然后 init 进程会调用 wait 系统调用回收这个进程的资源。</p>
 <p>下面是一个孤儿进程的例子，我们可以看看子进程的父进程的输出是什么：</p>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;stdio.h&gt;</span>
 <span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;unistd.h&gt;</span>
@@ -183,7 +183,7 @@
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-w">  </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-mi">0</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>对应的python代码如下：</p>
+</code></pre></div><p>对应的 python 代码如下：</p>
 <div class="code-block" data-lang="python"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">os</span>
 <span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">time</span>
 
@@ -197,8 +197,8 @@
             <span class="tok-n">time</span><span class="tok-o">.</span><span class="tok-n">sleep</span><span class="tok-p">(</span><span class="tok-mi">1</span><span class="tok-p">)</span>
 </code></pre></div><p>程序执行结果如下所示：</p>
 <p><img src="/content/zh/images/cscore/images/linux/command/54.webp" alt="53" loading="lazy" /></p>
-<p>可以看到子进程的父进程发生了变化，当父进程退出之后，子进程的父进程变成了 init 进程，进程号等于1。</p>
-<h2 id="wait系统调用">wait系统调用</h2>
+<p>可以看到子进程的父进程发生了变化，当父进程退出之后，子进程的父进程变成了 init 进程，进程号等于 1。</p>
+<h2 id="wait-系统调用">wait 系统调用</h2>
 <h3 id="waitpid-及其参数分析">waitpid 及其参数分析</h3>
 <p>在前文当中我们主要谈到了两种比较不一样的进程，其中更是主要谈到了 wait 系统调用对于僵尸进程的重要性。在 linux 当中与 wait 相关的主要有下面两个系统调用：</p>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kt">pid_t</span><span class="tok-w"> </span><span class="tok-nf">waitpid</span><span class="tok-p">(</span><span class="tok-kt">pid_t</span><span class="tok-w"> </span><span class="tok-n">pid</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-o">*</span><span class="tok-n">wstatus</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-n">options</span><span class="tok-p">);</span>
@@ -206,8 +206,8 @@
 </code></pre></div><p>其中 wait 系统调用是 waitpid 系统调用的一个特例，我们首先解释一下 waipit 系统调用。上面两个系统调用主要是用于等待子进程的状态变化的，并且从子进程当中取出额外的状态信息（status information）。只有当子进程的状态发生变化了 wait 系统调用才能返回，主要有以下几种状态：</p>
 <ul>
 <li>子进程结束了。</li>
-<li>子进程被别的进程发送的信号停止运行了（SIGSTOP和SIGTSTP可以让一个进程被挂起停止执行）。</li>
-<li>停止运行的进程被信号唤醒继续执行了（SIGCONT可以唤醒进程继续执行）。</li>
+<li>子进程被别的进程发送的信号停止运行了（SIGSTOP 和 SIGTSTP 可以让一个进程被挂起停止执行）。</li>
+<li>停止运行的进程被信号唤醒继续执行了（SIGCONT 可以唤醒进程继续执行）。</li>
 </ul>
 <p>当有子进程出现上面的状态的时候 wait 或者 waitpid 系统调用会马上返回，否则 wait 或者 waitpid 系统调用就会一致阻塞。waitpid 的几个参数：</p>
 <ul>
@@ -229,14 +229,14 @@
 </li>
 <li>wstatus：是我们传入给 wait 或者 waitpid 函数的一个指针，系统调用会将子进程的很多状态信息放入到 wstatus 指针指向的数据当中，我们可以使用下面的一些宏去判断一些信息。
 <ul>
-<li>WIFEXITED(wstatus)：如果子进程正常退出（使用 exit 、_exit或者直接从main函数返回）这行代码就返回为 true。</li>
-<li>WEXITSTATUS(wstatus)：这个宏主要是返回程序退出的退出码，关于退出码的内容，可以参考这篇文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247487102&amp;idx=1&amp;sn=32f21013fc7974346a80056d56f60376&amp;chksm=cf0c9277f87b1b612b22a3005ed5667b42fb6e450ee2f24e0073892a8086eb8fbdfec00f35a8&amp;token=308651918&amp;lang=zh_CN#rd">Shell揭秘——程序退出状态码</a>。</li>
+<li>WIFEXITED(wstatus)：如果子进程正常退出（使用 exit 、_exit 或者直接从 main 函数返回）这行代码就返回为 true。</li>
+<li>WEXITSTATUS(wstatus)：这个宏主要是返回程序退出的退出码，关于退出码的内容，可以参考这篇文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247487102&amp;idx=1&amp;sn=32f21013fc7974346a80056d56f60376&amp;chksm=cf0c9277f87b1b612b22a3005ed5667b42fb6e450ee2f24e0073892a8086eb8fbdfec00f35a8&amp;token=308651918&amp;lang=zh_CN#rd">Shell 揭秘——程序退出状态码</a>。</li>
 <li>WIFSIGNALED(wstatus)：表示子进程是否是其他进程发送信号导致程序退出的。</li>
 <li>WTERMSIG(wstatus)：如果子进程是其他进程发送信号导致程序退出的话，我们可以使用这个宏去得到具体的信号值。</li>
 <li>WCOREDUMP(wstatus)：表示子进程是否发生 core dump 然后退出的。</li>
 <li>WIFSTOPPED(wstatus)：当子进程接收到了一个其他进程发送的信号导致程序被挂起，这个宏就返回 true。</li>
 <li>WSTOPSIG(wstatus)：返回挂起信号的具体的信号值。</li>
-<li>WIFCONTINUED(wstatus): 返回 true 如果子进程接收到了一个SIGCONT信号恢复程序的执行。</li>
+<li>WIFCONTINUED(wstatus): 返回 true 如果子进程接收到了一个 SIGCONT 信号恢复程序的执行。</li>
 </ul>
 </li>
 </ul>
@@ -308,7 +308,7 @@
 <span class="tok-w">    </span><span class="tok-kt">int</span><span class="tok-w"> </span><span class="tok-n">a</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-o">*</span><span class="tok-p">(</span><span class="tok-kt">int</span><span class="tok-o">*</span><span class="tok-p">)</span><span class="tok-nb">NULL</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><p>子线程解引用NULL会造成segmentation fault (core dump)，然后父进程接收子进程的退出状态，然后对状态进行判断，是否是 coredump 导致的退出：</p>
+</code></pre></div><p>子线程解引用 NULL 会造成 segmentation fault (core dump)，然后父进程接收子进程的退出状态，然后对状态进行判断，是否是 coredump 导致的退出：</p>
 <p><img src="/content/zh/images/cscore/images/linux/command/56.webp" alt="53" loading="lazy" /></p>
 <p>我们在父进程对子进程的退出码进行了判断，如果子进程退出的原因是 core dump 的话就进行打印输出，而在上面的程序输出当中我们看到了程序进行了输出，因此父进程可以判断子进程是因为 core dump 而退出程序的。</p>
 <h2 id="从子进程获取系统资源信息">从子进程获取系统资源信息</h2>
@@ -367,7 +367,7 @@
 <p><img src="/content/zh/images/cscore/images/linux/command/57.webp" alt="53" loading="lazy" /></p>
 <p>可以看出我们得到了内存使用的峰值，其实我们还可以使用 time 命令去查看一个进程执行时候的这些数据值。</p>
 <p><img src="/content/zh/images/cscore/images/linux/command/58.webp" alt="53" loading="lazy" /></p>
-<p>从上面的结果可以看到使用 time 命令得到的结果和我们自己使用程序得到的结果是一样的，这也从侧面验证了我们的程序。如果要达到上面的效果的话，需要注意使用绝对地址命令，因为 time 是shell的保留字。</p>
+<p>从上面的结果可以看到使用 time 命令得到的结果和我们自己使用程序得到的结果是一样的，这也从侧面验证了我们的程序。如果要达到上面的效果的话，需要注意使用绝对地址命令，因为 time 是 shell 的保留字。</p>
 <h2 id="总结">总结</h2>
 <p>在本篇文章当中主要给大家详细介绍了僵尸进程、孤儿进程、父进程从子进程获取进程退出信息，以及他们形成的原因，并且使用实际的例子进行了验证，这一部分知识练习比较紧密，希望大家有所收获！</p>
 <hr />
@@ -408,7 +408,7 @@
       <li class="toc-l2"><a href="#僵尸进程和孤儿进程">僵尸进程和孤儿进程</a></li>
       <li class="toc-l3"><a href="#僵尸进程">僵尸进程</a></li>
       <li class="toc-l3"><a href="#孤儿进程">孤儿进程</a></li>
-      <li class="toc-l2"><a href="#wait系统调用">wait系统调用</a></li>
+      <li class="toc-l2"><a href="#wait-系统调用">wait 系统调用</a></li>
       <li class="toc-l3"><a href="#waitpid-及其参数分析">waitpid 及其参数分析</a></li>
       <li class="toc-l3"><a href="#示例说明">示例说明</a></li>
       <li class="toc-l2"><a href="#从子进程获取系统资源信息">从子进程获取系统资源信息</a></li>

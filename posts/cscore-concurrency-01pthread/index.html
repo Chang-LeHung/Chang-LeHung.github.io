@@ -7,8 +7,8 @@
 <meta name="description" content="前言 在本篇文章当中讲主要给大家介绍 pthread 并发编程当中关于线程的基础概念，并且深入剖析进程的相关属性和设置，以及线程在内存当中的布局形式，帮助大家深刻理解线程。 深入理解 pthread_create 基础例子介绍 在深入解析 pthread_create 之前，我们先用一个简单的例子简">
 <meta property="og:title" content="Pthread 并发编程（一）——深入剖析线程基本元素和状态">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -145,7 +145,7 @@ gcc<span class="tok-w"> </span>helloworld.c<span class="tok-w"> </span>-o<span c
 
   <rect x="87" y="293" width="105" height="34" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" rx="6"/>
   <text x="139" y="317" text-anchor="middle" font-size="20">线程 ID</text>
-</svg></figure><p>在上面的代码当中我们首先对 t 取地址，然后将其转化为一个 long 类型的指针，然后解引用就可以得到对应地址的值了，也就是线程的ID。</p>
+</svg></figure><p>在上面的代码当中我们首先对 t 取地址，然后将其转化为一个 long 类型的指针，然后解引用就可以得到对应地址的值了，也就是线程的 ID。</p>
 <h3 id="深入理解参数-arg">深入理解参数 arg</h3>
 <p>在下面的程序当中我们定义了一个结构体用于保存一些字符出的信息，然后创建一个这个结构体的对象，将这个对象的指针作为参数传递给线程要执行的函数，并且在线程内部打印字符串当中的内容。</p>
 <div class="code-block" data-lang="c"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-cp">#include</span><span class="tok-w"> </span><span class="tok-cpf">&lt;stdio.h&gt;</span>
@@ -193,7 +193,7 @@ gcc<span class="tok-w"> </span>helloworld.c<span class="tok-w"> </span>-o<span c
 <p><img src="/content/zh/images/cscore/images/pthread/05.webp" alt="01" loading="lazy" /></p>
 <p>可以看到函数参数已经做到了正确传递。</p>
 <h3 id="深入理解参数-attr">深入理解参数 attr</h3>
-<p>在深入介绍参数 attr 前，我们首先需要了解一下程序的内存布局，在64位操作系统当中程序的虚拟内存布局大致如下所示，从下往上依次为：只读数据/代码区、可读可写数据段、堆区、共享库的映射区、程序栈区以及内核内存区域。我们程序执行的区域就是在栈区。</p>
+<p>在深入介绍参数 attr 前，我们首先需要了解一下程序的内存布局，在 64 位操作系统当中程序的虚拟内存布局大致如下所示，从下往上依次为：只读数据/代码区、可读可写数据段、堆区、共享库的映射区、程序栈区以及内核内存区域。我们程序执行的区域就是在栈区。</p>
 <figure class="diagram svg-figure" id="figure-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 803" role="img" aria-label="进程虚拟地址空间布局：从上到下依次是用户代码不可见的内核内存、运行期创建的用户栈（由 %esp 指向）、一段空白、内存映射的共享库区域、另一段空白、运行期由 malloc 创建的堆（brk 指向堆顶）、可执行文件载入的读写段与只读代码段，最下面是起始地址 0x400000 与 0" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arr03" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -759,7 +759,7 @@ gcc<span class="tok-w"> </span>helloworld.c<span class="tok-w"> </span>-o<span c
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/hashmap-part-1/"><span>较新</span>HashMap（Python字典）设计原理与实现（上篇）——哈希表的原理</a><a class="next" href="/posts/cscore-concurrency-02openmp/"><span>较旧</span>OpenMP 教程（一）——OpenMP 当中的 reduction 子句</a>    </nav>
+<a class="prev" href="/posts/hashmap-part-1/"><span>较新</span>HashMap（Python 字典）设计原理与实现（上篇）——哈希表的原理</a><a class="next" href="/posts/cscore-concurrency-02openmp/"><span>较旧</span>OpenMP 教程（一）——OpenMP 当中的 reduction 子句</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>

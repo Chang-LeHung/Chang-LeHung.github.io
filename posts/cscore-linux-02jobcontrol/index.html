@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>你在终端启动的进程，最后都是什么下场？（下） · Chang-LeHung</title>
-<meta name="description" content="在上期文章 你在终端启动的进程，最后都是什么下场？（上） 当中我们介绍了前台进程最终结束的几种情况，在本篇文章当中主要给大家介绍后台进程号可能被杀死的几种情况。 揭秘nohup——后台进程的死亡 如果大家有过让程序在后台持续的运行，当你退出终端之后想让你的程序继续在后台运行，我们通常会使用命令 no">
+<meta name="description" content="在上期文章 你在终端启动的进程，最后都是什么下场？（上） 当中我们介绍了前台进程最终结束的几种情况，在本篇文章当中主要给大家介绍后台进程号可能被杀死的几种情况。 揭秘 nohup——后台进程的死亡 如果大家有过让程序在后台持续的运行，当你退出终端之后想让你的程序继续在后台运行，我们通常会使用命令 n">
 <meta property="og:title" content="你在终端启动的进程，最后都是什么下场？（下）">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -65,7 +65,7 @@
 
     <div class="prose">
       <p>在上期文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247487367&amp;idx=1&amp;sn=430b3afe8399ed32cf832d942b305a5d&amp;chksm=cf0c938ef87b1a9803b2db922463612e5729579802d733ad6fd778d0c0d8439766b43af2801e&amp;token=1948688554&amp;lang=zh_CN#rd">你在终端启动的进程，最后都是什么下场？（上）</a>当中我们介绍了前台进程最终结束的几种情况，在本篇文章当中主要给大家介绍后台进程号可能被杀死的几种情况。</p>
-<h2 id="揭秘nohup后台进程的死亡">揭秘nohup——后台进程的死亡</h2>
+<h2 id="揭秘-nohup后台进程的死亡">揭秘 nohup——后台进程的死亡</h2>
 <p>如果大家有过让程序在后台持续的运行，当你退出终端之后想让你的程序继续在后台运行，我们通常会使用命令 nohup。那么现在问题来了，为什么我们让程序在后台运行需要 nohup 命令，nohup 命令又做了什么？</p>
 <p>在前面的文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247487367&amp;idx=1&amp;sn=430b3afe8399ed32cf832d942b305a5d&amp;chksm=cf0c938ef87b1a9803b2db922463612e5729579802d733ad6fd778d0c0d8439766b43af2801e&amp;token=1948688554&amp;lang=zh_CN#rd">你在终端启动的进程，最后都是什么下场？（上）</a>当中我们已经谈到了，当你退出终端之后 shell 会发送 SIGHUP 信号给前台进程组的所有进程，然后这些进程在收到这个信号之后如果没有重写 SIGHUP 信号的 handler 或者也没有忽略这个信号，那么就会执行这个信号的默认行为，也就是退出程序的执行。</p>
 <p>事实上当你退出终端之后 shell 不仅给前台进程组的所有进程发送 SIGHUP 信号，而且也会给所有的后台进程组发送 SIGHUP 信号，因此当你退出终端之后你启动的所有后台进程都会收到一个 SIGHUP 信号，注意 shell 是给所有的后台进程组发送的信号，因此如果你的后台进程是一个多进程的程序的话，那么你这个多进程程序的每一个进程都会收到这个信号。</p>
@@ -489,7 +489,7 @@ I<span class="tok-w"> </span>am<span class="tok-w"> </span>a<span class="tok-w">
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-linux-03jobcontrol/"><span>较新</span>孤儿进程与终端的关系</a><a class="next" href="/posts/cscore-da-04combinations/"><span>较旧</span>[数组总和III](https://leetcode.cn/problems/combination-sum-iii/)</a>    </nav>
+<a class="prev" href="/posts/cscore-linux-03jobcontrol/"><span>较新</span>孤儿进程与终端的关系</a><a class="next" href="/posts/cscore-da-04combinations/"><span>较旧</span>[数组总和 III](https://leetcode.cn/problems/combination-sum-iii/)</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>
@@ -516,7 +516,7 @@ I<span class="tok-w"> </span>am<span class="tok-w"> </span>a<span class="tok-w">
   <aside class="toc" aria-label="目录">
     <p class="toc-title">目录</p>
     <ol>
-      <li class="toc-l2"><a href="#揭秘nohup后台进程的死亡">揭秘nohup——后台进程的死亡</a></li>
+      <li class="toc-l2"><a href="#揭秘-nohup后台进程的死亡">揭秘 nohup——后台进程的死亡</a></li>
       <li class="toc-l2"><a href="#后台进程和终端的纠缠">后台进程和终端的纠缠</a></li>
       <li class="toc-l2"><a href="#后台进程和终端的命令交互">后台进程和终端的命令交互</a></li>
       <li class="toc-l2"><a href="#总结">总结</a></li>

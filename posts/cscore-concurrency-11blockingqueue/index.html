@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>从零开始自己动手写阻塞队列 · Chang-LeHung</title>
-<meta name="description" content="前言 在我们平时编程的时候一个很重要的工具就是容器，在本篇文章当中主要给大家介绍阻塞队列的原理，并且在了解原理之后自己动手实现一个低配版的阻塞队列。 需求分析 在前面的两篇文章 ArrayDeque（JDK双端队列）源码深度剖析 和 深入剖析（JDK）ArrayQueue源码 当中我们仔细介绍了队列">
+<meta name="description" content="前言 在我们平时编程的时候一个很重要的工具就是容器，在本篇文章当中主要给大家介绍阻塞队列的原理，并且在了解原理之后自己动手实现一个低配版的阻塞队列。 需求分析 在前面的两篇文章 ArrayDeque（JDK 双端队列）源码深度剖析 和 深入剖析（JDK）ArrayQueue 源码 当中我们仔细介绍了">
 <meta property="og:title" content="从零开始自己动手写阻塞队列">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="/assets/fonts/SeafordRg.woff2?v=6d273c6a" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/SeafordMed.woff2?v=de248fb6" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
 // One lifecycle owner, before paint; never hide content while loading.
 (function () {
@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=6272064c">
+<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -46,7 +46,7 @@
       <a href="/archive/">归档</a>
       <a href="/search/">搜索</a>
       <a href="/tags/">标签</a>
-<a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
+<a href="/slides/">幻灯片</a><a href="/about/">关于</a>      <a href="/feed.xml">RSS</a>
     </nav>
     <nav class="langs" aria-label="语言">
 <span aria-current="true">中文</span><a href="/en/" hreflang="en" lang="en">English</a>    </nav>
@@ -67,7 +67,7 @@
       <h2 id="前言">前言</h2>
 <p>在我们平时编程的时候一个很重要的工具就是容器，在本篇文章当中主要给大家介绍阻塞队列的原理，并且在了解原理之后自己动手实现一个低配版的阻塞队列。</p>
 <h2 id="需求分析">需求分析</h2>
-<p>在前面的两篇文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247484612&amp;idx=1&amp;sn=63a5a21fab640619333d9836a000ea44&amp;chksm=cf0c98cdf87b11db7d63b2d028f0a70ea73e7c84338bce8e7cdf4bee9d5b0c7ec2bf23663233&amp;token=1311889589&amp;lang=zh_CN#rd">ArrayDeque（JDK双端队列）源码深度剖析</a>和<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247484813&amp;idx=1&amp;sn=ace534e0492bbc9f77b9cf488c7c4edc&amp;chksm=cf0c9984f87b109210387f71d9591450ead667611351cd6857b7accb6f1fdc02939e12ad0434&amp;token=969171239&amp;lang=zh_CN#rd">深入剖析（JDK）ArrayQueue源码</a>当中我们仔细介绍了队列的原理，如果大家感兴趣可以查看一下！</p>
+<p>在前面的两篇文章<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247484612&amp;idx=1&amp;sn=63a5a21fab640619333d9836a000ea44&amp;chksm=cf0c98cdf87b11db7d63b2d028f0a70ea73e7c84338bce8e7cdf4bee9d5b0c7ec2bf23663233&amp;token=1311889589&amp;lang=zh_CN#rd">ArrayDeque（JDK 双端队列）源码深度剖析</a>和<a href="https://mp.weixin.qq.com/s?__biz=Mzg3ODgyNDgwNg==&amp;mid=2247484813&amp;idx=1&amp;sn=ace534e0492bbc9f77b9cf488c7c4edc&amp;chksm=cf0c9984f87b109210387f71d9591450ead667611351cd6857b7accb6f1fdc02939e12ad0434&amp;token=969171239&amp;lang=zh_CN#rd">深入剖析（JDK）ArrayQueue 源码</a>当中我们仔细介绍了队列的原理，如果大家感兴趣可以查看一下！</p>
 <p>而在本篇文章所谈到的阻塞队列当中，是在并发的情况下使用的，上面所谈到的是队列是<strong>并发不安全</strong>的，但是阻塞队列在并发下情况是安全的。阻塞队列的主要的需求如下：</p>
 <ul>
 <li>队列基础的功能需要有，往队列当中放数据，从队列当中取数据。</li>
@@ -78,10 +78,10 @@
 </ul>
 <h2 id="阻塞队列实现原理">阻塞队列实现原理</h2>
 <h3 id="线程阻塞和唤醒">线程阻塞和唤醒</h3>
-<p>在上面我们已经谈到了阻塞队列是<strong>并发安全</strong>的，而且我们还有将线程唤醒和阻塞的需求，因此我们可以选择可重入锁<code>ReentrantLock</code>保证并发安全，但是我们还需要将线程唤醒和阻塞，因此我们可以选择条件变量<code>Condition</code>进行线程的唤醒和阻塞操作，在<code>Condition</code>当中我们将会使用到的，主要有以下两个函数：</p>
+<p>在上面我们已经谈到了阻塞队列是<strong>并发安全</strong>的，而且我们还有将线程唤醒和阻塞的需求，因此我们可以选择可重入锁 <code>ReentrantLock</code> 保证并发安全，但是我们还需要将线程唤醒和阻塞，因此我们可以选择条件变量 <code>Condition</code> 进行线程的唤醒和阻塞操作，在 <code>Condition</code> 当中我们将会使用到的，主要有以下两个函数：</p>
 <ul>
-<li><code>signal</code>用于唤醒线程，当一个线程调用<code>Condition</code>的<code>signal</code>函数的时候就可以唤醒一个被<code>await</code>函数阻塞的线程。</li>
-<li><code>await</code>用于阻塞线程，当一个线程调用<code>Condition</code>的<code>await</code>函数的时候这个线程就会阻塞。</li>
+<li><code>signal</code> 用于唤醒线程，当一个线程调用 <code>Condition</code> 的 <code>signal</code> 函数的时候就可以唤醒一个被 <code>await</code> 函数阻塞的线程。</li>
+<li><code>await</code> 用于阻塞线程，当一个线程调用 <code>Condition</code> 的 <code>await</code> 函数的时候这个线程就会阻塞。</li>
 </ul>
 <h3 id="数组循环使用">数组循环使用</h3>
 <p>因为队列是一端进一端出，因此队列肯定有头有尾。</p>
@@ -218,7 +218,7 @@
         marker-end="url(#arrow-arraydeque27)"/>
   <path d="M245 242 C272 214 322 210 336 162 V150" fill="none" stroke="#444" stroke-width="1.5"
         marker-end="url(#arrow-arraydeque27)"/>
-</svg></figure><p>在上面的状态下，我们继续加入8个数据，那么布局情况如下：</p>
+</svg></figure><p>在上面的状态下，我们继续加入 8 个数据，那么布局情况如下：</p>
 <figure class="diagram svg-figure" id="figure-4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 727 309" role="img" aria-label="ArrayDeque 的环形数组：粉色格子表示存在数据，蓝色格子表示不存在数据，tail 指向第一个空位、head 指向结束位置之后的空位" style="display:block; margin:1.2em auto; max-width:580px" class="inline-svg">
   <defs>
     <marker id="arrow-arraydeque28" viewBox="0 0 10 10" refX="9.5" refY="5"
@@ -299,7 +299,7 @@
 <span class="tok-w">    </span><span class="tok-k">throw</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">RuntimeException</span><span class="tok-p">(</span><span class="tok-s">"size can not be less than 1"</span><span class="tok-p">);</span>
 <span class="tok-w">  </span><span class="tok-n">items</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">E</span><span class="tok-o">[]</span><span class="tok-p">)</span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">Object</span><span class="tok-o">[</span><span class="tok-n">size</span><span class="tok-o">]</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
-</code></pre></div><h3 id="put函数">put函数</h3>
+</code></pre></div><h3 id="put-函数">put 函数</h3>
 <p>这是一个比较重要的函数了，在这个函数当中如果队列没有满，则直接将数据放入到数组当中即可，如果数组满了，则需要将线程挂起。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">void</span><span class="tok-w"> </span><span class="tok-nf">put</span><span class="tok-p">(</span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-n">x</span><span class="tok-p">){</span>
 <span class="tok-w">  </span><span class="tok-c1">// put 函数可能多个线程调用 但是我们需要保证在给变量赋值的时候只能够有一个线程</span>
@@ -332,8 +332,8 @@
 <span class="tok-w">  </span><span class="tok-n">count</span><span class="tok-o">++</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-n">notEmpty</span><span class="tok-p">.</span><span class="tok-na">signal</span><span class="tok-p">();</span><span class="tok-w"> </span><span class="tok-c1">// 唤醒一个被 take 函数阻塞的线程唤醒</span>
 <span class="tok-p">}</span>
-</code></pre></div><h3 id="offer函数">offer函数</h3>
-<p>offer函数和put函数一样，但是与put函数不同的是，当数组当中数据填满之后offer函数返回<code>false</code>，而不是被阻塞。</p>
+</code></pre></div><h3 id="offer-函数">offer 函数</h3>
+<p>offer 函数和 put 函数一样，但是与 put 函数不同的是，当数组当中数据填满之后 offer 函数返回 <code>false</code>，而不是被阻塞。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">boolean</span><span class="tok-w"> </span><span class="tok-nf">offer</span><span class="tok-p">(</span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-n">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">  </span><span class="tok-kd">final</span><span class="tok-w"> </span><span class="tok-n">ReentrantLock</span><span class="tok-w"> </span><span class="tok-n">lock</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-na">lock</span><span class="tok-p">;</span>
 <span class="tok-w">  </span><span class="tok-n">lock</span><span class="tok-p">.</span><span class="tok-na">lock</span><span class="tok-p">();</span>
@@ -350,7 +350,7 @@
 <span class="tok-w">    </span><span class="tok-n">lock</span><span class="tok-p">.</span><span class="tok-na">unlock</span><span class="tok-p">();</span>
 <span class="tok-w">  </span><span class="tok-p">}</span>
 <span class="tok-p">}</span>
-</code></pre></div><h3 id="add函数">add函数</h3>
+</code></pre></div><h3 id="add-函数">add 函数</h3>
 <p>这个函数和上面两个函数作用一样，也是往队列当中加入数据，但当单队列满了之后这个函数会抛出异常。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kt">boolean</span><span class="tok-w"> </span><span class="tok-nf">add</span><span class="tok-p">(</span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-n">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">  </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-n">offer</span><span class="tok-p">(</span><span class="tok-n">e</span><span class="tok-p">))</span>
@@ -358,7 +358,7 @@
 <span class="tok-w">  </span><span class="tok-k">else</span>
 <span class="tok-w">    </span><span class="tok-k">throw</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">RuntimeException</span><span class="tok-p">(</span><span class="tok-s">"Queue full"</span><span class="tok-p">);</span>
 <span class="tok-p">}</span>
-</code></pre></div><h3 id="take函数">take函数</h3>
+</code></pre></div><h3 id="take-函数">take 函数</h3>
 <p>这个函数主要是从队列当中取出一个数据，但是当队列为空的时候，这个函数会阻塞调用该函数的线程：</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-n">E</span><span class="tok-w"> </span><span class="tok-nf">take</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-kd">throws</span><span class="tok-w"> </span><span class="tok-n">InterruptedException</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">  </span><span class="tok-c1">// 这个函数也是不能够并发的 否则可能不同的线程取出的是同一个位置的数据</span>
@@ -389,8 +389,8 @@
 <span class="tok-w">  </span><span class="tok-n">notFull</span><span class="tok-p">.</span><span class="tok-na">signal</span><span class="tok-p">();</span><span class="tok-w"> </span><span class="tok-c1">// 唤醒一个被 put 函数阻塞的线程</span>
 <span class="tok-w">  </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-n">x</span><span class="tok-p">;</span>
 <span class="tok-p">}</span>
-</code></pre></div><h3 id="重写tostring函数">重写toString函数</h3>
-<p>因为我们在后面的测试函数当中会打印我们这个类，而打印这个类的时候会调用对象的<code>toString</code>方法得到一个字符串，最后打印这个字符串。</p>
+</code></pre></div><h3 id="重写-tostring-函数">重写 toString 函数</h3>
+<p>因为我们在后面的测试函数当中会打印我们这个类，而打印这个类的时候会调用对象的 <code>toString</code> 方法得到一个字符串，最后打印这个字符串。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-nd">@Override</span>
 <span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-n">String</span><span class="tok-w"> </span><span class="tok-nf">toString</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
 <span class="tok-w">  </span><span class="tok-n">StringBuilder</span><span class="tok-w"> </span><span class="tok-n">stringBuilder</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">new</span><span class="tok-w"> </span><span class="tok-n">StringBuilder</span><span class="tok-p">();</span>
@@ -560,7 +560,7 @@
 
 <span class="tok-p">}</span>
 </code></pre></div><p>现在对上面的代码进行测试：</p>
-<p>我们现在使用阻塞队列模拟一个生产者消费者模型，设置阻塞队列的大小为5，生产者线程会往队列当中加入数据，数据为0-9的10个数字，消费者线程一共会消费10次。</p>
+<p>我们现在使用阻塞队列模拟一个生产者消费者模型，设置阻塞队列的大小为 5，生产者线程会往队列当中加入数据，数据为 0-9 的 10 个数字，消费者线程一共会消费 10 次。</p>
 <div class="code-block" data-lang="java"><div class="code-head"><button class="code-copy" type="button" aria-live="polite" data-copy-waiting="复制中" data-copy-done="已复制" data-copy-failed="复制失败">复制</button></div><pre class="code-body"><code><span class="tok-kn">import</span><span class="tok-w"> </span><span class="tok-nn">java.util.concurrent.TimeUnit</span><span class="tok-p">;</span>
 
 <span class="tok-kd">public</span><span class="tok-w"> </span><span class="tok-kd">class</span> <span class="tok-nc">Test</span><span class="tok-w"> </span><span class="tok-p">{</span>
@@ -622,12 +622,12 @@
 <span class="tok-n">生产者</span><span class="tok-w"> </span><span class="tok-n">往队列当中加入数据</span><span class="tok-err">：</span><span class="tok-mi">9</span>
 <span class="tok-n">消费者</span><span class="tok-w"> </span><span class="tok-n">从队列当中取出数据</span><span class="tok-err">：</span><span class="tok-mi">9</span>
 <span class="tok-n">消费者</span><span class="tok-w"> </span><span class="tok-n">当前队列当中的数据</span><span class="tok-err">：</span><span class="tok-o">[]</span>
-</code></pre></div><p>从上面的输出结果我们知道，生产者线程打印5之后被挂起了，因为如果没有被挂起，生产者线程肯定可以一次性输出完成，因为消费者线程阻塞了3秒。但是他没有输出完成说明在打印5之后，因为阻塞队列满了，因而生产者线程被挂起了。然后消费者开始消费，这样阻塞队列当中就有空间了，生产者线程就可以继续生产了。</p>
+</code></pre></div><p>从上面的输出结果我们知道，生产者线程打印 5 之后被挂起了，因为如果没有被挂起，生产者线程肯定可以一次性输出完成，因为消费者线程阻塞了 3 秒。但是他没有输出完成说明在打印 5 之后，因为阻塞队列满了，因而生产者线程被挂起了。然后消费者开始消费，这样阻塞队列当中就有空间了，生产者线程就可以继续生产了。</p>
 <h2 id="总结">总结</h2>
 <p>在本篇文章当中，主要向大家介绍了阻塞队列的原理并且实现了一个低配版的数组阻塞队列，其实如果你了解数组队列和锁的话，这个代码实现起来还是相对比较简单的，我们只需要使用锁去保证我们的程序并发安全即可。</p>
 <ul>
-<li>我们在实现put函数的时候，如果当前队列已经满了，则当前线程需要调用<code>await</code>函数进行阻塞，当线程被唤醒或者队列没有满可以继续执行的时候，我们在往队列当中加入数据之后需要调用一次<code>signal</code>函数，因为这样可以唤醒在调用<code>take</code>函数的时候因为队列空而阻塞的线程。</li>
-<li>我们实现take函数的时候，如果当前队列已经空了，则当前线程也需要调用<code>await</code>函数进行阻塞，当线程被唤醒或者队列不为空线程可以继续执行，在出队之后需要调用一次<code>signal</code>函数，因为这样可以唤醒在调用<code>put</code>函数的时候因为队列满而阻塞的线程。</li>
+<li>我们在实现 put 函数的时候，如果当前队列已经满了，则当前线程需要调用 <code>await</code> 函数进行阻塞，当线程被唤醒或者队列没有满可以继续执行的时候，我们在往队列当中加入数据之后需要调用一次 <code>signal</code> 函数，因为这样可以唤醒在调用 <code>take</code> 函数的时候因为队列空而阻塞的线程。</li>
+<li>我们实现 take 函数的时候，如果当前队列已经空了，则当前线程也需要调用 <code>await</code> 函数进行阻塞，当线程被唤醒或者队列不为空线程可以继续执行，在出队之后需要调用一次 <code>signal</code> 函数，因为这样可以唤醒在调用 <code>put</code> 函数的时候因为队列满而阻塞的线程。</li>
 </ul>
 <hr />
 <p>以上就是本篇文章的所有内容了，我是<strong>LeHung</strong>，我们下期再见！！！更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
@@ -637,7 +637,7 @@
     </div>
 
     <nav class="post-nav">
-<a class="prev" href="/posts/cscore-concurrency-12blockingqueuesrc/"><span>较新</span>JDK数组阻塞队列源码深入剖析</a><a class="next" href="/posts/cscore-concurrency-10spinlock/"><span>较旧</span>从零开始自己动手写自旋锁</a>    </nav>
+<a class="prev" href="/posts/cscore-concurrency-12blockingqueuesrc/"><span>较新</span>JDK 数组阻塞队列源码深入剖析</a><a class="next" href="/posts/cscore-concurrency-10spinlock/"><span>较旧</span>从零开始自己动手写自旋锁</a>    </nav>
 
     <section class="comments" id="comments" aria-labelledby="comments-title">
       <h2 class="comments-title" id="comments-title">评论</h2>
@@ -672,11 +672,11 @@
       <li class="toc-l2"><a href="#代码实现">代码实现</a></li>
       <li class="toc-l3"><a href="#成员变量定义">成员变量定义</a></li>
       <li class="toc-l3"><a href="#构造函数">构造函数</a></li>
-      <li class="toc-l3"><a href="#put函数">put函数</a></li>
-      <li class="toc-l3"><a href="#offer函数">offer函数</a></li>
-      <li class="toc-l3"><a href="#add函数">add函数</a></li>
-      <li class="toc-l3"><a href="#take函数">take函数</a></li>
-      <li class="toc-l3"><a href="#重写tostring函数">重写toString函数</a></li>
+      <li class="toc-l3"><a href="#put-函数">put 函数</a></li>
+      <li class="toc-l3"><a href="#offer-函数">offer 函数</a></li>
+      <li class="toc-l3"><a href="#add-函数">add 函数</a></li>
+      <li class="toc-l3"><a href="#take-函数">take 函数</a></li>
+      <li class="toc-l3"><a href="#重写-tostring-函数">重写 toString 函数</a></li>
       <li class="toc-l3"><a href="#完整代码">完整代码</a></li>
       <li class="toc-l2"><a href="#总结">总结</a></li>
     </ol>
