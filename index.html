@@ -92,7 +92,7 @@
 <ul>
 <li><strong><a href="/slides/coctx-swap/">精简 x86-64 协程切换寄存器保存</a></strong> — 在微信后台 <code>colib</code> 中基于 System V AMD64 ABI 精简 <code>coctx_swap</code> 汇编的寄存器读写，纯切换耗时降低约 11%。</li>
 </ul>
-<div class="slide-embed reveal" role="region" aria-label="精简 x86-64 协程切换寄存器保存" style="aspect-ratio: 4 / 3; --deck-font-scale:0.875"><div class="slides"><section class="deck-cover" style="--cover-align:left"><div class="deck-cover-inner"><h1 class="deck-title">精简 x86-64 协程切换寄存器保存</h1><p class="deck-subtitle">基于 System V AMD64 ABI 的微信后台 colib 汇编优化</p><div class="deck-byline"><p class="deck-author">Chang-LeHung</p></div><p class="deck-date">2026-12-02</p></div></section>
+<div class="slide-embed reveal" role="region" aria-label="精简 x86-64 协程切换寄存器保存" style="aspect-ratio: 4 / 3"><div class="slides"><section class="deck-cover" style="--cover-align:left"><div class="deck-cover-inner"><h1 class="deck-title">精简 x86-64 协程切换寄存器保存</h1><p class="deck-subtitle">基于 System V AMD64 ABI 的微信后台 colib 汇编优化</p><div class="deck-byline"><p class="deck-author">Chang-LeHung</p></div><p class="deck-date">2026-12-02</p></div></section>
 <section><h2 id="1-结论先行背景与核心收益">1. 结论先行：背景与核心收益</h2>
 <div class="cols" style="--cols:2; grid-template-columns:minmax(0,11fr) minmax(0,10fr)"><div class="col" style=""><p><strong>业务背景</strong></p>
 <ul>
@@ -206,7 +206,11 @@
 
   <!-- Footer caption inside SVG -->
   <text x="440" y="236" text-anchor="middle" font-size="14" fill="#64748b">单次请求每等待一次下游 RPC / 锁，就发生至少 2 次 coctx_swap（挂起 + 恢复），且不陷入内核</text>
-</svg></figure><aside class="notes">
+</svg></figure><ul>
+<li><strong>高频热路径</strong>：业务一次请求往往串行/并发访问多次下游 RPC、缓存与存储，coctx_swap 是全进程调用最密集的底层函数之一</li>
+<li><strong>工作池复用</strong>：等待 I/O 的协程仍占用池内名额并保留完整调用栈，线程只负责切换去运行其他就绪协程</li>
+</ul>
+<aside class="notes">
 <p>这张图建立优化动机：为什么只改二十几条汇编也有价值？因为每个请求可能串行/并发访问多个下游 RPC、缓存、DB，每次阻塞等待都要挂起和恢复一次，coctx_swap 是全进程最高频的公共底座。如果面试官追问有栈/无栈、各语言对比或 colib 数据结构，按向下箭头展开补充页。</p>
 </aside></section><section>
 <h2 id="补充有栈-vs-无栈对称-vs-非对称">补充：有栈 vs 无栈，对称 vs 非对称</h2>
@@ -476,7 +480,8 @@
 <span class="tok-nf">movq</span><span class="tok-w"> </span><span class="tok-mi">96</span><span class="tok-p">(</span><span class="tok-nv">%rsi</span><span class="tok-p">),</span><span class="tok-w"> </span><span class="tok-nv">%rbx</span>
 <span class="tok-nf">movq</span><span class="tok-w"> </span><span class="tok-mi">64</span><span class="tok-p">(</span><span class="tok-nv">%rsi</span><span class="tok-p">),</span><span class="tok-w"> </span><span class="tok-nv">%rsi</span><span class="tok-w">   </span><span class="tok-c1"># 保留: arg2</span>
 <span class="tok-nf">ret</span>
-</code></pre></div></div></div><aside class="notes">
+</code></pre></div></div></div><div class="callout callout-note"><p class="callout-title">优化空间汇总</p><div class="callout-body"><p>原版共 <strong>28 条</strong>指令（13 次内存写 + 13 次内存读）；其中 <strong>6 写 + 4 读</strong>为冗余 caller-saved 寄存器，外加 leaq (%rsp), %rax 可直接合并为 movq %rsp, 104(%rdi)，共可精简 <strong>11 条指令（-39%）</strong>。</p>
+</div></div><aside class="notes">
 <p>读汇编时发现：保存阶段多写了 6 个 caller-saved 寄存器，恢复阶段多读了 4 个 caller-saved 寄存器，外加 leaq (%rsp), %rax 可以直接合并为 movq %rsp, 104(%rdi)——一共 11 条冗余指令。</p>
 </aside></section>
 <section>
@@ -628,7 +633,7 @@
 <ul>
 <li><strong>正确性验证</strong>：条件变量交接、压测、svrkit 服务实跑</li>
 </ul>
-</div><div class="col" style=""><figure class="diagram svg-figure" id="figure-3"><svg viewBox="0 0 480 245" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)" class="inline-svg">
+</div><div class="col" style=""><figure class="diagram svg-figure" id="figure-3"><svg viewBox="0 0 480 195" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)" class="inline-svg">
   <text x="8" y="22" font-size="14" font-weight="700" fill="#1e293b">纯切换耗时对比（ns / 次，越低越好）</text>
 
   <text x="8" y="58" font-size="13" fill="#475569">GCC 7.5 原版</text>
@@ -648,9 +653,11 @@
   <text x="323" y="165" font-size="13" fill="#1d4ed8" font-weight="700">9.19 (-11.0%)</text>
 
   <line x1="128" y1="36" x2="128" y2="180" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="8" y="208" font-size="12" fill="#64748b">• 指令少 39% 而耗时降 11%：乱序并行访存 + 换栈 / ret 固定开销</text>
-  <text x="8" y="228" font-size="12" fill="#64748b">• resume / yield 约 50 ns（含调用栈与统计），11% 非整体吞吐收益</text>
-</svg></figure></div></div><aside class="notes">
+</svg></figure></div></div><ul>
+<li><strong>指令少 39% 而耗时降 11%</strong>：现代 CPU 乱序执行可并行发射部分寄存器读写，换栈与 ret 跳转有固有开销</li>
+<li><strong>克制归因</strong>：co_resume / co_yield 约 50 ns（含调用栈与指标统计），纯切换 11% 不等同于服务整体吞吐提升</li>
+</ul>
+<aside class="notes">
 <p>这里主动展示工程理性，最能打动资深面试官：</p>
 <ol>
 <li>为什么指令少了 39%，耗时只降 11%？CPU 乱序执行可并行发射部分读写，换栈和 ret 跳转有固有开销；没测 PMU 计数器就不编造各部分占比。</li>

@@ -90,6 +90,9 @@ svrkit 预创建工作协程池复用处理请求；业务按同步方式写 RPC
 </svg>
 ```
 
+- **高频热路径**：业务一次请求往往串行/并发访问多次下游 RPC、缓存与存储，coctx_swap 是全进程调用最密集的底层函数之一
+- **工作池复用**：等待 I/O 的协程仍占用池内名额并保留完整调用栈，线程只负责切换去运行其他就绪协程
+
 Note:
 这张图建立优化动机：为什么只改二十几条汇编也有价值？因为每个请求可能串行/并发访问多个下游 RPC、缓存、DB，每次阻塞等待都要挂起和恢复一次，coctx_swap 是全进程最高频的公共底座。如果面试官追问有栈/无栈、各语言对比或 colib 数据结构，按向下箭头展开补充页。
 
@@ -301,6 +304,10 @@ ret
 :::
 ::::
 
+::: note 优化空间汇总
+原版共 **28 条**指令（13 次内存写 + 13 次内存读）；其中 **6 写 + 4 读**为冗余 caller-saved 寄存器，外加 leaq (%rsp), %rax 可直接合并为 movq %rsp, 104(%rdi)，共可精简 **11 条指令（-39%）**。
+:::
+
 Note:
 读汇编时发现：保存阶段多写了 6 个 caller-saved 寄存器，恢复阶段多读了 4 个 caller-saved 寄存器，外加 leaq (%rsp), %rax 可以直接合并为 movq %rsp, 104(%rdi)——一共 11 条冗余指令。
 
@@ -405,7 +412,7 @@ Note:
 :::
 ::: col
 ```svg
-<svg viewBox="0 0 480 245" width="480" height="245" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)">
+<svg viewBox="0 0 480 195" width="480" height="195" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)">
   <text x="8" y="22" font-size="14" font-weight="700" fill="#1e293b">纯切换耗时对比（ns / 次，越低越好）</text>
 
   <text x="8" y="58" font-size="13" fill="#475569">GCC 7.5 原版</text>
@@ -425,12 +432,13 @@ Note:
   <text x="323" y="165" font-size="13" fill="#1d4ed8" font-weight="700">9.19 (-11.0%)</text>
 
   <line x1="128" y1="36" x2="128" y2="180" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="8" y="208" font-size="12" fill="#64748b">• 指令少 39% 而耗时降 11%：乱序并行访存 + 换栈 / ret 固定开销</text>
-  <text x="8" y="228" font-size="12" fill="#64748b">• resume / yield 约 50 ns（含调用栈与统计），11% 非整体吞吐收益</text>
 </svg>
 ```
 :::
 ::::
+
+- **指令少 39% 而耗时降 11%**：现代 CPU 乱序执行可并行发射部分寄存器读写，换栈与 ret 跳转有固有开销
+- **克制归因**：co_resume / co_yield 约 50 ns（含调用栈与指标统计），纯切换 11% 不等同于服务整体吞吐提升
 
 Note:
 这里主动展示工程理性，最能打动资深面试官：
