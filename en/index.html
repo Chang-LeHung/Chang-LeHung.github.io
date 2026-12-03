@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="zh" href="https://chang-lehung.github.io/">
-<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
+<link rel="stylesheet" href="/assets/style.css?v=5552fb35">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/en/feed.xml">
 <link rel="stylesheet" href="/assets/reveal/reveal.css?v=0">
 <link rel="stylesheet" href="/assets/reveal/slides.css?v=0">
@@ -90,7 +90,7 @@
 </ul>
 <h2 id="slides">Slides</h2>
 <ul>
-<li><strong><a href="/slides/coctx-swap/">Trimming x86-64 Coroutine Context-Switch Register Saves (中文)</a></strong> — An optimization I did at WXG: removing redundant caller-saved register saves/restores in colib coctx_swap assembly per the System V AMD64 ABI, cutting raw context-switch latency by ~11%.</li>
+<li><strong><a href="/slides/coctx-swap/">Trimming x86-64 Coroutine Context-Switch Register Saves (中文)</a></strong> — An optimization I did at WXG: removing redundant caller-saved register saves/restores in colib coctx_swap assembly per the System V AMD64 ABI, cutting core switch instructions by 39% and raw context-switch latency by ~11%, lifting overall WeChat backend throughput by 0.8% — saving tens of thousands of CPU cores annually (tens of millions of RMB in compute cost).</li>
 </ul>
 <div class="slide-embed reveal" role="region" aria-label="精简 x86-64 协程切换寄存器保存" style="aspect-ratio: 4 / 3"><div class="slides"><section class="deck-cover" style="--cover-align:left"><div class="deck-cover-inner"><h1 class="deck-title">精简 x86-64 协程切换寄存器保存</h1><p class="deck-subtitle">基于 System V AMD64 ABI 的微信后台 colib 汇编优化</p><div class="deck-byline"><p class="deck-author">Chang-LeHung</p></div><p class="deck-date">2026-12-02</p></div></section>
 <section><h2 id="1-结论先行背景与核心收益">1. 结论先行：背景与核心收益</h2>

@@ -326,7 +326,7 @@ main { container-type: inline-size; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.entries a { color: var(--fg); text-decoration: none; }
+.entries a { color: var(--fg); text-decoration: none; justify-self: start; }
 .entries a:hover { color: var(--fg); text-decoration: underline; }
 
 .more { margin-top: var(--s4); font-size: 0.9rem; color: var(--fg-dim); }
@@ -413,7 +413,7 @@ main { container-type: inline-size; }
   border-top: 1px solid var(--rule-soft);
 }
 .search-results li:last-child { border-bottom: 1px solid var(--rule-soft); }
-.search-results a { font-size: 1.05rem; text-decoration: none; }
+.search-results a { font-size: 1.05rem; text-decoration: none; justify-self: start; }
 .search-results a:hover { text-decoration: underline; }
 .search-meta {
   display: flex;

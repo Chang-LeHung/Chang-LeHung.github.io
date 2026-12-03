@@ -33,7 +33,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/about/">
-<link rel="stylesheet" href="/assets/style.css?v=08bd7a19">
+<link rel="stylesheet" href="/assets/style.css?v=5552fb35">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 <link rel="stylesheet" href="/assets/reveal/reveal.css?v=0">
 <link rel="stylesheet" href="/assets/reveal/slides.css?v=0">
@@ -91,7 +91,7 @@
 </ul>
 <h2 id="slides">Slides</h2>
 <ul>
-<li><strong><a href="/slides/coctx-swap/">精简 x86-64 协程切换寄存器保存</a></strong> — 我在 WXG 做的一项底层优化：基于 System V AMD64 ABI 精简 colib 中 coctx_swap 汇编的寄存器读写，纯切换耗时降低约 11%。</li>
+<li><strong><a href="/slides/coctx-swap/">精简 x86-64 协程切换寄存器保存</a></strong> — 我在 WXG 做的一项底层优化：基于 System V AMD64 ABI 精简 colib 中 coctx_swap 汇编的寄存器读写，核心切换指令数减少 39%，纯切换耗时降低约 11%，推动微信后台业务整体吞吐量提升 0.8%，折合每年节省数万 CPU 核心（千万级算力成本）。</li>
 </ul>
 <div class="slide-embed reveal" role="region" aria-label="精简 x86-64 协程切换寄存器保存" style="aspect-ratio: 4 / 3"><div class="slides"><section class="deck-cover" style="--cover-align:left"><div class="deck-cover-inner"><h1 class="deck-title">精简 x86-64 协程切换寄存器保存</h1><p class="deck-subtitle">基于 System V AMD64 ABI 的微信后台 colib 汇编优化</p><div class="deck-byline"><p class="deck-author">Chang-LeHung</p></div><p class="deck-date">2026-12-02</p></div></section>
 <section><h2 id="1-结论先行背景与核心收益">1. 结论先行：背景与核心收益</h2>

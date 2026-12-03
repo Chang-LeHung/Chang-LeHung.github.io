@@ -100,6 +100,7 @@
 
 .reveal .slide-number {
   left: 16px; right: auto; bottom: 14px;
+  font-family: var(--font-body);
   font-size: 18px; padding: 3px 10px; color: #fff;
   background: rgba(0, 0, 0, 0.35); border-radius: 5px;
 }
