@@ -10,7 +10,7 @@ document.querySelectorAll('.slide-embed').forEach(function (el) {
   var deck = new Reveal(el, Object.assign({
     embedded: true, hash: false,
     slideNumber: 'c/t', controlsTutorial: false, progress: false,
-    center: false, transition: 'none', keyboard: !pdf,
+    center: false, transition: pdf ? 'none' : 'slide', transitionSpeed: 'fast', keyboard: !pdf,
     keyboardCondition: 'focused',
     navigationMode: pdf ? 'linear' : 'default', controlsLayout: 'bottom-right',
     // Dragging across PDF text must select text, not swipe the slide.
