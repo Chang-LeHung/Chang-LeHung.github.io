@@ -1,23 +1,129 @@
-## 1. 问题定义与核心贡献
+## 1. 问题是什么？Proto 升级引发的连锁雪崩
 
-**背景与挑战**：微信 32 位 UIN（uint32_t，上限 ~42.9 亿）升级至 64 位强类型包装 wxuin_t。存量 C++ 代码库中存在**隐式截断静默发生**、**深层调用链与模板容器传播**、**跨头文件多编译单元耦合**三大难题，人工或正则替换均不可靠。
+微信 32 位 UIN（uint32_t，上限 ~42.9 亿）逼近饱和，协议（Protobuf）与业务代码需升级为 64 位强类型 **wxuin_t**。改动一个 Proto 字段，会在存量 C++ 代码中触发连锁反应：
 
-**核心贡献（Core Contributions）**
+```svg
+<svg viewBox="0 0 880 245" width="880" height="245" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)">
+  <defs>
+    <marker id="arr-r1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-b1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
 
-1. **强类型静态检查（uinc）**：基于 Clang AST 建立 wxuin_t 类型格与 R1–R17 规则族，将隐式窄化截断前置为编译期确定性报错
-2. **跨编译单元污点自动迁移（taint）**：提出「AST 交互图 + 跨 TU 不动点迭代 + AST 磁盘缓存」算法，自动重写变量、字段、函数签名、模板实参与调用点
-3. **确定性工具 × AI 闭环**：以静态分析提供确定性重写与 Ground Truth 诊断，结合 Skill 与编译门禁驱动 AI Agent 收口长尾边界
+  <!-- Step 0: Proto source -->
+  <rect x="16" y="42" width="166" height="96" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="99" y="67" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">① Proto 升级</text>
+  <text x="99" y="90" text-anchor="middle" font-size="12" fill="#334155">uint32 → wxuin_t</text>
+  <text x="99" y="110" text-anchor="middle" font-size="11.5" fill="#2563eb">生成新 .pb.h 签名</text>
+  <text x="99" y="128" text-anchor="middle" font-size="11" fill="#64748b">req.uin() 返回 64 位</text>
 
-::: tip 落地与认可
-发起人 & 作者 · 获 **支付之星 / AI Coding 之星** · 已广泛落地 WXG 及微信多部门，成为 64 位 UIN 存量升级核心工具链。
-:::
+  <line x1="182" y1="90" x2="218" y2="90" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-b1)"/>
+
+  <!-- Step 1: Local / Struct / Template -->
+  <rect x="224" y="20" width="198" height="140" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="323" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">② 隐式窄化 &amp; 模板蔓延</text>
+  <text x="323" y="70" text-anchor="middle" font-size="12" fill="#1e293b">uint32_t u = req.uin();</text>
+  <text x="323" y="92" text-anchor="middle" font-size="12" fill="#1e293b">struct User { uint32_t uid; };</text>
+  <text x="323" y="114" text-anchor="middle" font-size="12" fill="#1e293b">vector&lt;uint32_t&gt; ids;</text>
+  <text x="323" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">编译常无报错 → 高位静默截断!</text>
+
+  <line x1="422" y1="90" x2="458" y2="90" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr-r1)"/>
+
+  <!-- Step 2: Cross-TU -->
+  <rect x="464" y="20" width="186" height="140" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="557" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">③ 跨头文件传播</text>
+  <text x="557" y="72" text-anchor="middle" font-size="12" fill="#334155">common.h 被数十个</text>
+  <text x="557" y="92" text-anchor="middle" font-size="12" fill="#334155">.cpp 同时引用</text>
+  <text x="557" y="118" text-anchor="middle" font-size="12" fill="#1e293b">A.cpp → f1 → B.cpp</text>
+  <text x="557" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">单文件视角漏改严重</text>
+
+  <line x1="650" y1="90" x2="686" y2="90" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr-r1)"/>
+
+  <!-- Step 3: Side effects -->
+  <rect x="692" y="20" width="172" height="140" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+  <text x="778" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#c2410c">④ 调用点与下游边界</text>
+  <text x="778" y="72" text-anchor="middle" font-size="12" fill="#1e293b">LOG("uin=%u", u);</text>
+  <text x="778" y="94" text-anchor="middle" font-size="12" fill="#1e293b">std::to_string(u);</text>
+  <text x="778" y="116" text-anchor="middle" font-size="12" fill="#334155">下游未升级 Proto</text>
+  <text x="778" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">需同步适配 &amp; 显式转换</text>
+
+  <text x="440" y="198" text-anchor="middle" font-size="13.5" fill="#475569">人工逐层翻代码：工作量巨大、极易漏改；正则批量替换：看不懂类型、模板与修饰符，极易改坏代码</text>
+  <text x="440" y="224" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">核心诉求：编译器级语义精度 + 跨编译单元自动传播 + 确定性验收门禁</text>
+</svg>
+```
 
 Note:
-30 秒像介绍论文一样开场：先给 1 句话问题定义，再直接抛出 3 个核心贡献（静态检查底座、跨 TU 污点迁移算法、确定性工具 × AI 闭环）和落地结果，把面试官的注意力立刻聚焦在核心创新点上。
+面试开场先用这张图让面试官 15 秒直观感受到痛点：32 位 UIN 逼近 42.9 亿上限，从 Proto 字段升级为 wxuin_t 开始，会在存量 C++ 代码里像多米诺骨牌一样扩散——隐式截断无报错、模板容器、跨头文件多 cpp 传播、日志格式化与下游未升级 Proto 边界。人工改不过来，正则看不懂语义。
 
 ---
 
-## 2. 总体架构与核心流程
+## 2. 直观解法：我们如何端到端解决？
+
+把“人工满仓库找变量”转化为 **「像染色一样自动传播 + 强类型围栏兜底 + AI 收口长尾」** 的四步闭环：
+
+```svg
+<svg viewBox="0 0 880 210" width="880" height="210" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)">
+  <defs>
+    <marker id="arr-s2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="16" y="24" width="192" height="148" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="112" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Step 1 · 定位源头</text>
+  <text x="112" y="76" text-anchor="middle" font-size="12.5" fill="#1e293b">Proto 依赖追踪</text>
+  <text x="112" y="99" text-anchor="middle" font-size="12" fill="#475569">从 .proto / 报错头文件</text>
+  <text x="112" y="118" text-anchor="middle" font-size="12" fill="#475569">反查关联 .pb.h 与业务</text>
+  <text x="112" y="137" text-anchor="middle" font-size="12" fill="#475569">模块 C++ 文件集合</text>
+  <text x="112" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">精准圈定迁移范围</text>
+
+  <line x1="208" y1="98" x2="234" y2="98" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-s2)"/>
+
+  <rect x="240" y="24" width="192" height="148" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="336" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Step 2 · 强类型围栏</text>
+  <text x="336" y="76" text-anchor="middle" font-size="12.5" fill="#1e293b">uinc 静态检查</text>
+  <text x="336" y="99" text-anchor="middle" font-size="12" fill="#475569">wxuin_t ↔ 32位直接报错</text>
+  <text x="336" y="118" text-anchor="middle" font-size="12" fill="#475569">R1–R17 覆盖强转/运算</text>
+  <text x="336" y="137" text-anchor="middle" font-size="12" fill="#475569">命名泄露与容器实参</text>
+  <text x="336" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">暴露全部隐式截断点</text>
+
+  <line x1="432" y1="98" x2="458" y2="98" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-s2)"/>
+
+  <rect x="464" y="24" width="192" height="148" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="560" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d">Step 3 · 污点染色改写</text>
+  <text x="560" y="76" text-anchor="middle" font-size="12.5" fill="#1e293b">taint 自动迁移</text>
+  <text x="560" y="99" text-anchor="middle" font-size="12" fill="#475569">从 wxuin_t 种子出发</text>
+  <text x="560" y="118" text-anchor="middle" font-size="12" fill="#475569">沿赋值/调用/字段/模板</text>
+  <text x="560" y="137" text-anchor="middle" font-size="12" fill="#475569">跨 TU 不动点自动重写</text>
+  <text x="560" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">自动化完成 80%+ 迁移</text>
+
+  <line x1="656" y1="98" x2="682" y2="98" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-s2)"/>
+
+  <rect x="688" y="24" width="176" height="148" rx="8" fill="#faf5ff" stroke="#7b1fa2" stroke-width="1.8"/>
+  <text x="776" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#7b1fa2">Step 4 · AI 门禁收口</text>
+  <text x="776" y="76" text-anchor="middle" font-size="12.5" fill="#1e293b">Agent + Skill 闭环</text>
+  <text x="776" y="99" text-anchor="middle" font-size="12" fill="#475569">消费 uinc JSON 诊断</text>
+  <text x="776" y="118" text-anchor="middle" font-size="12" fill="#475569">处理外部边界与业务语义</text>
+  <text x="776" y="137" text-anchor="middle" font-size="12" fill="#475569">编译 + uinc 零报错验收</text>
+  <text x="776" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7b1fa2">开发者聚焦 Diff Review</text>
+
+  <text x="440" y="198" text-anchor="middle" font-size="13" fill="#64748b">核心思想：先用确定性编译器工具把主体传播改干净、给出精确事实真值，再让 AI Agent 在编译门禁下收口长尾</text>
+</svg>
+```
+
+::: tip 核心成果与认可
+发起人 & 作者 · 获 **支付之星 / AI Coding 之星** · 已广泛落地 WXG 及微信多部门，成为 64 位 UIN 存量升级的核心工具链。
+:::
+
+Note:
+在进入具体架构和算法伪代码前，用这一页建立完整心智模型：1) 顺着 Proto 依赖圈范围；2) 用 uinc 强类型围栏把所有 32 位截断点暴露出来；3) 用 taint 像“染色”一样从种子出发跨文件自动重写 80%+ 机械代码；4) 剩余外部边界由 AI Agent 对照 JSON 诊断和编译门禁收口。接下来展开系统架构和两个核心算法。
+
+---
+
+## 3. 总体架构：双引擎 + Python 编排 + AI 闭环
 
 ```svg
 <svg viewBox="0 0 880 278" width="880" height="278" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)">
@@ -56,7 +162,7 @@ Note:
   <text x="433" y="154" text-anchor="middle" font-size="11" fill="#64748b">AST 缓存 + seed-db</text>
   <rect x="531" y="118" width="145" height="44" rx="6" fill="#fff" stroke="#60a5fa" stroke-width="1.3"/>
   <text x="603" y="137" text-anchor="middle" font-size="13" fill="#1e293b">Proto 依赖追踪</text>
-  <text x="603" y="154" text-anchor="middle" font-size="11" fill="#64748b">定位受影响 C++</text>
+  <text x="603" y="154" text-anchor="middle" font-size="11" fill="#64748b">反查关联 .proto</text>
   <rect x="694" y="118" width="150" height="44" rx="6" fill="#fff" stroke="#60a5fa" stroke-width="1.3"/>
   <text x="769" y="137" text-anchor="middle" font-size="13" fill="#1e293b">本地缓存服务</text>
   <text x="769" y="154" text-anchor="middle" font-size="11" fill="#64748b">uinmcd / TaintCache</text>
@@ -75,11 +181,11 @@ Note:
 </svg>
 ```
 
-- **关注点分离**：C++ 引擎静态链接 LLVM/Clang 保证语义精度；Python 层负责多进程调度、跨文件不动点与缓存
+- **关注点分离**：C++ 引擎静态链接 LLVM/Clang 保证语义精度；Python 层负责多进程调度、Proto 依赖反查、跨 TU 不动点与本地缓存服务
 - **类型安全格**：wxuin_t ↔ wxuin_t 放行；wxuin_t ↔ uint64_t 告警；wxuin_t ↔ 32 位/其他整型直接报错阻断
 
 Note:
-一页讲清系统分层：底层 C++ 双引擎（查 + 改），中层 Python 编排（并行 + 跨 TU 收敛 + 缓存），上层 CLI 与 AI Skill。如果面试官想看 R1–R17 与 T1–T8 规则细节，按向下箭头即可展开速查表。
+一页讲清系统分层：底层 C++ 双引擎（查 + 改），中层 Python 编排（并行 + Proto 依赖追踪 + 跨 TU 收敛 + 缓存），上层 CLI 与 AI Skill。如果面试官想看 R1–R17 与 T1–T8 规则细节，按向下箭头展开速查表。
 
 --
 
@@ -107,7 +213,7 @@ Note:
 
 ---
 
-## 3. 核心算法 I：单 TU 交互图构建与 BFS 传播
+## 4. 核心算法 I：单 TU 交互图构建与 BFS 传播
 
 :::: cols ratio=12:9
 ::: col
@@ -147,11 +253,11 @@ Note:
 ::::
 
 Note:
-这是核心算法第一页：左栏用标准伪代码呈现 Phase 1 构图 → Phase 2 BFS → Phase 3 归类重写；右栏提炼 3 个真正体现编译器功底的 AST 设计细节（nodeFor 透明剥离、FunctionDecl 不规范化、库函数 Synth 隔离）。
+进入算法原理第一页：左栏用英文伪代码呈现 Phase 1 构图 → Phase 2 BFS → Phase 3 归类重写；右栏提炼 3 个真正体现编译器功底的 AST 设计细节（nodeFor 透明剥离、FunctionDecl 不规范化、库函数 Synth 隔离）。
 
 ---
 
-## 4. 核心算法 II：跨 TU 不动点迭代与 AST 缓存
+## 5. 核心算法 II：跨 TU 不动点迭代与 AST 缓存
 
 :::: cols ratio=12:9
 ::: col
@@ -187,11 +293,11 @@ Note:
 ::::
 
 Note:
-这是核心算法第二页：解决单 TU 无法跨共享头文件传播的根本问题。重点讲清楚为什么能在大型 C++ 仓库跑得动——Phase 1 落盘 Clang AST，后续迭代只换 seed-db 不重解析 C++；且四元组 (real_path, line, col, kind) 消除了重载、匿名结构体与软链路径歧义。
+核心算法第二页：解决单 TU 无法跨共享头文件传播的根本问题。重点讲清楚为什么能在大型 C++ 仓库跑得动——Phase 1 落盘 Clang AST，后续迭代只换 seed-db 不重解析 C++；且四元组 (real_path, line, col, kind) 消除了重载、匿名结构体与软链路径歧义。
 
 ---
 
-## 5. 核心收敛闭环与可观测性
+## 6. 跨 TU 收敛闭环与可观测排障
 
 ```svg
 <svg viewBox="0 0 880 245" width="880" height="245" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-body)">
@@ -255,7 +361,7 @@ Note:
 
 ---
 
-## 6. AI 协同范式与总结
+## 7. AI 协同范式与总结
 
 :::: cols ratio=1:1
 ::: col
