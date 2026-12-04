@@ -111,11 +111,11 @@ Note:
 
 :::: cols ratio=12:9
 ::: col
-```algo title="单编译单元污点传播与重写" label=alg:tu-taint
-\REQUIRE 编译单元 AST $T$，初始种子集 $S_0$
-\ENSURE 重写集合 $R$（T1–T8, C1），本地污点库 $D$
+```algo title="Intra-TU Taint Propagation and Rewriting" label=alg:tu-taint
+\REQUIRE Translation unit AST $T$, initial seed set $S_0$
+\ENSURE Rewrite sets $R$ (T1–T8, C1), local taint DB $D$
 \STATE $G \gets (V = \emptyset,\; E = \emptyset)$
-\FOR{each 匹配节点 $m \in \text{ASTMatchers}(T)$}
+\FOR{each match $m \in \text{ASTMatchers}(T)$}
   \STATE $u \gets$ nodeFor$(m.$lhs$)$
   \STATE $v \gets$ nodeFor$(m.$rhs$)$
   \STATE $E \gets E \cup (u, v)$
@@ -130,7 +130,7 @@ Note:
     \ENDIF
   \ENDFOR
 \ENDWHILE
-\STATE $R \gets$ Classify$(S)$，导出污点库 $D$
+\STATE $R \gets$ Classify$(S)$, $D \gets$ ExportDB$(R)$
 \STATE ApplyRewrites$(R)$
 ```
 :::
@@ -155,23 +155,23 @@ Note:
 
 :::: cols ratio=12:9
 ::: col
-```algo title="跨编译单元不动点污点分析" label=alg:fixpoint
-\REQUIRE 模块源文件集合 $F$，AST 缓存目录 $C$
-\ENSURE 全局污点闭包 $S^*$ 与重写文件
+```algo title="Cross-TU Fixed-Point Analysis with AST Cache" label=alg:fixpoint
+\REQUIRE Module source files $F$, AST cache directory $C$
+\ENSURE Global taint closure $S^*$, rewritten .taint.cpp / .h files
 \STATE $S_0 \gets \emptyset,\; k \gets 1$
 \WHILE{true}
   \IF{$k = 1$}
-    \STATE 并行解析 $F$（--no-rewrite），输出 .taint.db 并保存 AST 至 $C$
+    \STATE Parse $F$ in parallel (--no-rewrite); dump .taint.db and save ASTs to $C$
   \ELSE
-    \STATE 并行加载 $C$ 中缓存 AST，注入全量 --seed-db $S_0$
+    \STATE Load cached ASTs from $C$ in parallel with --seed-db $S_0$
   \ENDIF
-  \STATE $S_1 \gets$ UnionDB$(F)$（键: real_path, line, col, kind）
+  \STATE $S_1 \gets$ UnionDB$(F)$ keyed by (real_path, line, col, kind)
   \IF{$S_1 = S_0$}
     \BREAK
   \ENDIF
   \STATE $S_0 \gets S_1,\; k \gets k + 1$
 \ENDWHILE
-\STATE 并行执行 Final Write（header-lock），一次性生成 .taint.cpp / .h
+\STATE Run Final Write in parallel with header-lock to emit .taint.cpp / .h
 ```
 :::
 ::: col

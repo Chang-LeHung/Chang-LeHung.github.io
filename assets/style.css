@@ -72,7 +72,7 @@
 :root {
   --font-body: "Kalam", "Seaford", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Palatino", "Source Serif Pro", serif;
   --font-code: "Inconsolata", "JetBrains Mono", "Inconsolata", "SF Mono", "Menlo", "Consolas", ui-monospace, monospace;
-  --font-algo: "Seaford", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Palatino", serif;
+  --font-algo: "Kalam", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Palatino", serif;
 }
 @font-face { font-family: "Kalam"; src: url("/assets/fonts/Kalam-Regular.woff2?v=31080612"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Kalam"; src: url("/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc"); font-weight: 700; font-style: normal; font-display: swap; }
