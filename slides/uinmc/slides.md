@@ -1,139 +1,98 @@
-## 1. 问题背景：32 位 UIN 无法支撑持续增长的标识空间
+## 问题背景与核心风险：32 位 UIN 截断引发串号
 
-::: note 历史设计
-微信早期使用 uint32_t 表示用户唯一标识 UIN。随着用户与公众号等主体持续增加，有限的 $2^{32}$ 标识空间逐渐成为系统演进约束。
-:::
-
-- UIN 广泛存在于服务接口、结构体、业务变量与存储链路中，且历史命名与类型表达并不统一
-- 仅升级部分节点会形成 **64 bit source → 32 bit node** 的截断路径，进而导致标识碰撞、用户关联错误或请求路由错误
-
-::: important 问题定义
-如何识别所有承载 UIN 语义的程序元素，并在编译阶段强制其一致升级为 64 位？
-:::
-
-Note:
-严格按背景 → 痛点 → 问题定义开场：32 位 uint32_t 空间见顶，而 UIN 散落在接口、结构体、变量和存储链路中，局部升级会产生 64→32 位截断路径。核心问题是：如何识别所有承载 UIN 语义的程序元素，并在编译阶段强制一致升级为 64 位？
-
----
-
-## 2. 核心风险：UIN 截断可能改变交易接收者
-
-:::: cols ratio=7:3
+:::: cols ratio=11:9
 ::: col align=center image_width=100%
 ![UIN 截断风险示意图](uinmc/uin_transfer_risk.png)
 :::
 ::: col
-**预期路径**
+**为什么必须升级？**
 
-A 依据 B 的 64 位 UIN 发起转账，资金应到达 B。
+微信早期用 uint32_t 存储用户唯一标识 UIN；随着用户与公众号持续增长，有限的 $2^{32}$ 标识空间已逼近上限。
 
-**故障路径**
+**截断如何引发资损？**
 
-64 bit source → 32 bit node，高位被截断并映射到另一用户。
-
-**业务后果**
-
-B 未收到资金，错误账户 C 却完成入账。
+UIN 散落在接口、结构体、局部变量与存储链路中。若仅升级部分节点，就会出现 **64 bit source → 32 bit node** 的隐式截断——A 给 B 转账，高位被截断后映射为错误账户 C，导致资金错付。
 :::
 ::::
 
-Note:
-一图胜千言：用转账场景直观说明为什么 UIN 截断不是普通 Bug，而是会改变交易接收者的严重资损风险。
-
----
-
-## 3. wxuin_t：将 UIN 从数值提升为领域类型
-
-:::: cols ratio=10:11
-::: col
-```cpp title="wxuin_t.h"
-struct wxuin_t {
- public:
-  constexpr wxuin_t(uint64_t v) : value(v) {}
-  operator uint64_t() const;
-  bool operator==(const wxuin_t&) const;
- private:
-  uint64_t value;
-};
-
-template <> struct std::hash<wxuin_t> {
-  size_t operator()(const wxuin_t&) const;
-};
-```
-
-```cpp
-wxuin_t uin{raw};                        // SAFE
-uint64_t r = static_cast<uint64_t>(uin); // GUARDED
-uint32_t old = uin;                      // REJECTED
-```
-:::
-::: col
-**uint64_t**（64 位存储）+ **UIN 领域语义** = **wxuin_t**
-
-| 级别 | 交互类型 | 策略 |
-| --- | --- | --- |
-| **SAFE** | wxuin_t ↔ wxuin_t | 同一领域类型，直接传递 |
-| **GUARDED** | wxuin_t ↔ uint64_t | 显式构造，产生警告 |
-| **REJECTED** | wxuin_t ↔ 32 位/有符号整型 | 编译期诊断报错 |
-:::
-::::
-
-::: tip 静态分析契约
-检查覆盖构造、赋值、显式转换、返回值、调用参数与模板实参；保留 64 位表示，禁止 UIN 语义无声丢失。
+::: important 核心问题
+如何识别海量存量 C++ 代码中所有承载 UIN 语义的程序元素，并在编译阶段强制其一致升级为 64 位？
 :::
 
 Note:
-为什么不直接把 uint32_t 换成 uint64_t？因为裸整型之间仍允许隐式窄化。引入 wxuin_t 将 UIN 从数值提升为独立领域类型，建立 SAFE / GUARDED / REJECTED 三层静态分析契约。
+一页讲清“我们遇到的问题是什么”：左图直观展示 64→32 位截断导致 A 转账给 B 却落到 C 的资损风险，右栏交代 2^32 空间见顶的背景，底部用一句话引出核心问题。
 
 ---
 
-## 4. Proto 注解改变生成代码的 C++ 类型
+## Proto 方案：用 wxuin_t 与注解升级接口契约
 
 :::: cols ratio=1:1
 ::: col
-```protobuf title="Proto 契约"
+```protobuf title="Proto 注解"
 message PayRequest {
   optional uint64 payer_uin = 1
     [(WxUin64Type) = "wxuin_t"];
 }
-
 service PayService {
   option (UinType) = "wxuin_t";
 }
 ```
-:::
-::: col
+
 ```cpp title="AutoGen 生成的 C++ 接口"
 class PayRequest {
  public:
   wxuin_t payer_uin() const;
   void set_payer_uin(wxuin_t value);
 };
-
-// returns wxuin_t, not uint64_t
 ```
+:::
+::: col
+**为什么不直接换 uint64_t？**
+
+裸整型之间仍允许静默隐式窄化；引入领域类型 **wxuin_t**（64 位存储 + 独立类型身份），配合 Proto 注解实现：**线路兼容 uint64，C++ 入口强类型化**。
+
+| 级别 | 交互类型 | 策略 |
+| --- | --- | --- |
+| **SAFE** | wxuin_t ↔ wxuin_t | 直接传递 |
+| **GUARDED** | wxuin_t ↔ uint64_t | 显式构造，告警 |
+| **REJECTED** | wxuin_t ↔ 32 位/有符号整型 | 编译期报错 |
 :::
 ::::
 
-- **Wire（uint64）**：线路上仍以 64 位 uint64 编码传输，保持协议兼容
-- **Type（wxuin_t）**：进入 C++ 类型系统后，Getter / Setter 及 Service / Client 接口均使用 wxuin_t
-- **Gate（编译期门禁）**：所有旧的 32 位调用点在编译与静态检查期立即暴露
+::: tip Proto 解决到哪一步？
+Wire 保持 uint64 协议兼容，AutoGen 把所有 Getter / Setter 与 RPC 接口统一升级为 wxuin_t，将旧的 32 位调用暴露在编译期门口。
+:::
 
 Note:
-讲清楚迁移的“源头”是怎么来的：在 Proto 上加注解，线路上仍兼容 uint64，但代码生成器生成的 C++ 接口已经变成 wxuin_t，从而把类型约束直接注入到业务代码的入口。
+这一页回答“我们是如何通过 Proto 解决的”：左栏展示 Proto 注解如何改变 AutoGen 生成的 C++ 签名，右栏解释为什么要引入 wxuin_t 领域类型而不是裸 uint64_t，底部点出 Proto 带来的收益边界，自然过渡到下一页“为什么还需要静态分析工具”。
 
 ---
 
-## 5. 服务端契约升级会把迁移要求传递给调用方
+## 为什么还需要静态分析？契约升级引爆调用链
 
+:::: cols ratio=1:1
+::: col align=center image_width=100%
 ![服务端契约升级与调用方传播](uinmc/proto_contract_propagation_handwritten.png)
+:::
+::: col
+**Proto 只能卡住“入口”，解决不了业务内部**
+
+- **隐式窄化藏在深层调用链**：上游接口升级后，业务内部仍充斥 uint32_t 局部变量、结构体字段与 vector\<uint32_t\> 模板容器
+- **跨头文件与多编译单元耦合**：共享 .h 牵连数十个 .cpp，单文件视角极易漏改
+- **存量规模庞大、人工改不动**：必须用编译器级工具自动**查出全部违规（uinmc）**并**沿数据流整条链自动改写（uinmf）**
+:::
+::::
+
+::: note 核心破局点
+服务端 Proto 升级将类型约束传递给调用方，**Uinmc 接力在调用方内部做跨文件污点追踪与自动重写**。
+:::
 
 Note:
-这张图直观连接了“微服务契约升级”和“UINMC 的定位”：① 服务端 Proto 契约升级 → ② Client 重新生成后，旧 32 位调用方在编译期暴露 → ③ UINMC 接力追踪调用方代码内部的跨文件传播。
+这一页是整场汇报的转折点，回答“为什么有了 Proto 注解还必须做静态分析工具”：Proto 只解决了服务间契约入口，调用方内部海量深层变量、模板容器和跨头文件传播，必须由 Clang/LLVM 静态分析与自动重写接力完成。
 
 ---
 
-## 6. 直观示例：uinmc 定位违规与 uinmf 自动改写
+## 直观效果：uinmc 定位违规与 uinmf 自动改写
 
 :::: cols ratio=1:1
 ::: col
@@ -152,8 +111,6 @@ void handle(const PayRequest& req) {
 }
 ```
 
-**执行 uinmc 静态检查**
-
 ```text
 $ uinmc -c src/worker.cpp -p build/
 worker.cpp:1:24: error [R15] 'local_uin' is uint32_t
@@ -164,39 +121,58 @@ worker.cpp:8:12: error [R3]  cannot convert wxuin_t
 **改写后（uinmf fmt -c src/worker.cpp -r）**
 
 ```cpp
-void transfer(wxuin_t local_uin) {    // T3 参数
-  std::vector<wxuin_t> recipients{    // T5 模板实参
-      local_uin};
-  for (wxuin_t uin : recipients)      // T1 局部变量
+void transfer(wxuin_t local_uin) {   // T3 参数
+  std::vector<wxuin_t> recipients{local_uin}; // T5
+  for (wxuin_t uin : recipients)     // T1 局部变量
     send(uin);
 }
 
 void handle(const PayRequest& req) {
-  wxuin_t payer = req.payer_uin();    // T1 局部变量
+  wxuin_t payer = req.payer_uin();   // T1 局部变量
   transfer(payer);
 }
 ```
 
-**复检结果**
-
 ```text
 $ uinmc -c src/worker.cpp -p build/
 Checked 1 file, no issues found
+(Applied: T1 vars / T3 params / T5 template args)
 ```
 :::
 ::::
 
+::: tip 可见效果
+返回值产生的 wxuin_t 污点沿赋值、函数参数、容器模板实参与循环变量同步传播改写，复检零诊断。
+:::
+
 Note:
-用 10 行真实对比代码展示用户视角的效果：req.payer_uin() 产生的 wxuin_t 污点，沿局部变量、函数形参、std::vector 模板实参与 range-for 循环变量同步传播改写，改完后 uinmc 复检零诊断。
+进入“我们如何做的”之前，先用 10 行左右对称的真实对比代码让面试官直观看到工具跑起来的效果：查得准（R15 命名 + R3 窄化），改得全（T1/T3/T5 同步重写且保留语法格式）。
 
 ---
 
-## 7. 总体架构：共享污点闭包驱动检查与修复
+## 总体架构：共享污点闭包驱动检查与自动修复
 
+:::: cols ratio=3:1
+::: col align=center image_width=100%
 ![UINMC 总体架构与不动点闭环](uinmc/uinmc_architecture_fixedpoint-handwritten-v1.png)
+:::
+::: col
+**输入与前端**
+
+C++ / Proto / compile_commands 经 Clang AST / CFG / SourceManager 解析。
+
+**共享污点闭包**
+
+以 wxuin_t 为源构建数据流图，普通变量无边隔离，同时驱动诊断与重写。
+
+**全局不动点**
+
+多进程 + HTTP / AST 缓存，跨 TU 迭代收敛后一次性落盘。
+:::
+::::
 
 Note:
-用这张总架构图承上启下，过渡到后面的算法原理：输入 C++/Proto/compile_commands → Clang AST/CFG/SourceManager → Analysis Core 构建共享 UIN 污点闭包图（绿色源、蓝色传播、红色非法窄化、灰色无关变量无边）→ 分别驱动 uinmc 诊断与 uinmf 重写，外层由全局不动点循环 + 缓存支撑。按向下箭头可看 R1–R17 与 T1–T8 规则速查表。
+左图右文对称展示完整架构：前端 Clang 解析 → Analysis Core 构建共享污点闭包图 → 右侧分别输出 uinmc 诊断（R1–R17）和 uinmf 重写（T1–T8 / C1），外层通过不动点循环与多级缓存支撑大型仓库。按向下箭头可查看 R1–R17 / T1–T8 规则速查表。
 
 --
 
@@ -224,7 +200,7 @@ Note:
 
 ---
 
-## 8. 核心算法 I：单 TU 交互图构建与 BFS 传播
+## 核心算法：单 TU 交互图构建与 BFS 污点传播
 
 :::: cols ratio=12:9
 ::: col
@@ -252,23 +228,25 @@ Note:
 ```
 :::
 ::: col
-**三个关键设计（防误污染）**
+**四个关键 AST 设计（防误污染）**
 
 1. **统一透明剥离 nodeFor()**
-   穿透隐式转换、括号、一元运算与单参构造，直达底层变量/字段节点
+   穿透隐式转换、括号、一元运算与单参构造，直达底层变量或字段节点，避免边断裂。
 2. **选择性声明规范化**
-   VarDecl 合并跨文件声明；**FunctionDecl 刻意不合并**，杜绝「函数体变量 → 规范形参 → 不同调用点实参」假路径
-3. **外部库调用隔离**
-   每个外部库调用点分配独立 Synth 节点，防止不同业务变量经同一库函数串味
+   VarDecl 合并跨文件声明；**FunctionDecl 刻意不合并**，杜绝「函数体变量 → 规范形参 → 不同调用点实参」的假路径污染。
+3. **外部库调用隔离与阻断**
+   每个外部库调用分配独立 Synth 节点，并配合 --block-func-regex 阻断通用函数误扩散。
+4. **TypeLoc 精确重写**
+   按 Token 区间替换底层整型，原样保留 const、指针、引用与模板结构。
 :::
 ::::
 
 Note:
-核心算法第一页：单编译单元的 AST 构图 + Worklist BFS 传播 + 分类重写，右栏给出防误污染的三个编译器级细节。
+单编译单元核心算法：左栏英文伪代码展示构图 → Worklist BFS → 分类重写三阶段；右栏四条关键工程设计直接对应真实踩坑点。
 
 ---
 
-## 9. 核心算法 II：跨 TU 不动点迭代与收敛证明
+## 核心算法：跨 TU 不动点迭代与收敛证明
 
 :::: cols ratio=12:9
 ::: col
@@ -292,38 +270,39 @@ Note:
 ```
 :::
 ::: col
-**有限格视角与系统优化**
+**有限格收敛与系统工程优化**
 
-1. **单调算子与有限步收敛**
-   有限声明集合格 $L = (2^{\mathcal D}, \subseteq)$ 上，$F(S) = S \cup \bigcup_{tu} A_{tu}(S)$ 单调递增；$|S_0| \le \cdots \le |\mathcal D|$ 保证有限步收敛至**最小不动点 $S^*$**
-2. **AST 磁盘缓存加速**
-   Phase 2+ 复用缓存 AST，跳过 C++ 头文件预处理与模板解析，仅重跑图传播
-3. **并发与缓存一致性**
-   收敛后一次性落盘 + HeaderLock 协调共享头文件；缓存按模块 All-or-Nothing 校验
+1. **单调算子与最小不动点**
+   有限声明格 $L = (2^{\mathcal D}, \subseteq)$ 上，$F(S) = S \cup \bigcup_{tu} A_{tu}(S)$ 单调递增，必在有限步收敛至**最小不动点 $S^*$**。
+2. **共享头文件作为跨 TU 汇合点**
+   用四元组 (real_path, line, col, kind) 唯一标识声明，消除重载、匿名结构与软链歧义。
+3. **AST 磁盘缓存加速**
+   Phase 2+ 直接加载序列化 AST，跳过 C++ 头文件预处理与模板解析，仅重跑图传播。
+4. **并发与缓存一致性**
+   收敛后一次性落盘 + HeaderLock 防头文件竞态；持久化缓存按模块 All-or-Nothing 校验。
 :::
 ::::
 
 Note:
-核心算法第二页：共享头文件作为跨 TU 汇合点写入 .taint.db；用有限格单调性证明有限步收敛且结果最小，同时交代 AST 磁盘缓存和 HeaderLock 工程优化。
+跨编译单元核心算法：回答“怎么跨头文件传播”以及“为什么能收敛且跑得快”。左栏英文伪代码，右栏对应有限格单调性证明、四元组唯一键、AST 磁盘缓存与并发锁四条硬核工程性质。
 
 ---
 
-## 10. Harness Engineering：让 AI 在可验证闭环中自主修复
+## Harness Engineering：AI 可验证闭环修复
 
+:::: cols ratio=13:8
+::: col align=center image_width=100%
 ![AI 代码修复 Harness 流程图](uinmc/harness_loop_handwritten.png)
-
-:::: cols ratio=1:1:1
+:::
 ::: col
 **Knowledge · 领域知识**
-64 位生成规则 · 类型迁移模式（fix-uin Skill）
-:::
-::: col
+通过 fix-uin Skill 注入 64 位生成规则与典型迁移模式。
+
 **Tools · 确定性接口**
-uinc 诊断 · uinmf 重写 · 构建与 diff
-:::
-::: col
+uinc 静态诊断、uinmf 自动重写、真实构建与 diff 对比。
+
 **Guardrails · 验收门禁**
-真实编译 + uinc 零报错 · 连续失败即停
+以真实编译 + uinc 零报错为停止条件，连续失败即终止。
 :::
 ::::
 
@@ -332,4 +311,4 @@ uinc 诊断 · uinmf 重写 · 构建与 diff
 :::
 
 Note:
-收尾升华到 Harness Engineering = 工具 + Skill + 反馈 + 验收：确定性编译器工具与 AI Agent 形成可验证闭环，开发者聚焦 Diff Review；最后亮出项目落地与奖项成果，欢迎面试官就任意环节深入交流。
+最后升华到 Harness Engineering = 工具 + Skill + 反馈 + 验收：确定性编译器工具承担 80%+ 机械迁移并提供 Ground Truth，AI Agent 在编译门禁护航下收口长尾边界，开发者聚焦 Diff Review；最后亮出落地成果，邀请面试官深入交流。
