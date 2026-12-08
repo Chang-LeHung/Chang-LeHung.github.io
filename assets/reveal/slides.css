@@ -252,11 +252,22 @@
 .slide-embed:hover .slide-full, .slide-full:focus-visible { opacity: 1; }
 .slide-full:hover { color: var(--deck-accent); border-color: var(--deck-accent); }
 
-/* decks made of PDF pages: the image is the slide */
-.slide-embed.pdf .slides section { padding: 0 !important; }
+/* decks made of PDF pages: the image is the slide, no outer frame or gap */
+.slide-embed.pdf .slides {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+.slide-embed.pdf .slides section {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+}
 .slide-embed.pdf .slides section img {
   display: block; width: 100%; height: 100%; margin: 0;
-  max-width: none; max-height: none; object-fit: contain; border: 0; box-shadow: none;
+  max-width: none; max-height: none; object-fit: fill; border: 0; border-radius: 0; box-shadow: none;
 }
 
 /* selectable text laid over the page image */

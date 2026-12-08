@@ -7,6 +7,7 @@
 <meta name="description" content="前言 在本篇文章当中主要给大家介绍线程最基本的组成元素，以及在 pthread 当中给我们提供的一些线程的基本机制，因为很多语言的线程机制就是建立在 pthread 线程之上的，比如说 Python 和 Java，深入理解 pthread 的线程实现机制，可以极大的提升我们对于语言线程的认识。希望能">
 <meta property="og:title" content="Pthread 并发编程（二）——自底向上深入理解线程">
 <meta name="color-scheme" content="light">
+<link rel="preload" href="/assets/fonts/Inconsolata-Regular.woff2?v=e20b8638" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
@@ -33,7 +34,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=299fd53f">
+<link rel="stylesheet" href="/assets/style.css?v=9b0127d1">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -469,7 +470,7 @@ thread-defined
 <p>在本篇文章当中主要介绍了一些基础了线程自己的特性，并且使用一些例子去验证了这些特性，帮助我们从根本上去理解线程，其实线程涉及的东西实在太多了，在本篇文章里面只是列举其中的部分例子进行使用说明，在后续的文章当中我们会继续深入的去谈这些机制，比如线程的调度，线程的取消，线程之间的同步等等。</p>
 <p>更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：一无是处的研究僧，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>
-<p><img src="https://img2022.cnblogs.com/blog/2519003/202207/2519003-20220703200459566-1837431658.jpg" alt="" loading="lazy" /></p>
+<p><img src="/content/zh/images/cnblogs/2519003-20220703200459566-1837431658.jpg" alt="" loading="lazy" /></p>
 
     </div>
 

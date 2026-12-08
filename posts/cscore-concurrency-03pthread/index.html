@@ -7,6 +7,7 @@
 <meta name="description" content="基本介绍 线程取消机制是 pthread 给我们提供的一种用于取消线程执行的一种机制，这种机制是在线程内部实现的，仅仅能够在共享内存的多线程程序当中使用。 基本使用 复制 #include &lt;stdio.h&gt; #include &lt;pthread.h&gt; #include &lt;assert.h&gt; #inc">
 <meta property="og:title" content="Pthread 并发编程（三）——深入理解线程取消机制">
 <meta name="color-scheme" content="light">
+<link rel="preload" href="/assets/fonts/Inconsolata-Regular.woff2?v=e20b8638" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
@@ -33,7 +34,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=299fd53f">
+<link rel="stylesheet" href="/assets/style.css?v=9b0127d1">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -679,7 +680,7 @@ thread2 was canceled
 <p>在本篇文章当中主要介绍了一些基础了线程自己的特性，并且使用一些例子去验证了这些特性，帮助我们从根本上去理解线程，其实线程涉及的东西实在太多了，在本篇文章里面只是列举其中的部分例子进行使用说明，在后续的文章当中我们会继续深入的去谈这些机制，比如线程的调度，线程的取消，线程之间的同步等等。</p>
 <p>更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：一无是处的研究僧，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>
-<p><img src="https://img2022.cnblogs.com/blog/2519003/202207/2519003-20220703200459566-1837431658.jpg" alt="" loading="lazy" /></p>
+<p><img src="/content/zh/images/cnblogs/2519003-20220703200459566-1837431658.jpg" alt="" loading="lazy" /></p>
 
     </div>
 

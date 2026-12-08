@@ -7,6 +7,7 @@
 <meta name="description" content="在本篇文章当中主要给大家介绍在 cpython 内部，bytes 的实现原理、内存布局以及与 bytes 相关的一个比较重要的优化点—— bytes 的拼接。 数据结构 复制 typedef struct { PyObject_VAR_HEAD Py_hash_t ob_shash ; char o">
 <meta property="og:title" content="深入理解 Python 虚拟机：字节（bytes）的实现原理及源码剖析">
 <meta name="color-scheme" content="light">
+<link rel="preload" href="/assets/fonts/Inconsolata-Regular.woff2?v=e20b8638" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
@@ -33,7 +34,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=299fd53f">
+<link rel="stylesheet" href="/assets/style.css?v=9b0127d1">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>

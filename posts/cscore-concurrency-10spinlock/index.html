@@ -7,6 +7,7 @@
 <meta name="description" content="前言 我们在写并发程序的时候，一个非常常见的需求就是保证在某一个时刻只有一个线程执行某段代码，像这种代码叫做临界区，而通常保证一个时刻只有一个线程执行临界区的代码的方法就是锁🔒。在本篇文章当中我们将会仔细分析和学习自旋锁，所谓自旋锁就是通过 while 循环实现的，让拿到锁的线程进入临界区执行代码，">
 <meta property="og:title" content="从零开始自己动手写自旋锁">
 <meta name="color-scheme" content="light">
+<link rel="preload" href="/assets/fonts/Inconsolata-Regular.woff2?v=e20b8638" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Regular.woff2?v=31080612" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/Kalam-Bold.woff2?v=15a8d7fc" as="font" crossorigin>
 <script>
@@ -33,7 +34,7 @@
 })();
 </script>
 <link rel="alternate" hreflang="en" href="https://chang-lehung.github.io/en/">
-<link rel="stylesheet" href="/assets/style.css?v=299fd53f">
+<link rel="stylesheet" href="/assets/style.css?v=9b0127d1">
 <link rel="alternate" type="application/rss+xml" title="Chang-LeHung" href="/feed.xml">
 </head>
 <body>
@@ -403,7 +404,7 @@
 <hr />
 <p>以上就是本篇文章的所有内容了，我是<strong>LeHung</strong>，我们下期再见！！！更多精彩内容合集可访问项目：<a href="https://github.com/Chang-LeHung/CSCore">https://github.com/Chang-LeHung/CSCore</a></p>
 <p>关注公众号：<strong>一无是处的研究僧</strong>，了解更多计算机（Java、Python、计算机系统基础、算法与数据结构）知识。</p>
-<p><img src="https://img2022.cnblogs.com/blog/2519003/202207/2519003-20220703200459566-1837431658.jpg" alt="" loading="lazy" /></p>
+<p><img src="/content/zh/images/cnblogs/2519003-20220703200459566-1837431658.jpg" alt="" loading="lazy" /></p>
 
     </div>
 
